@@ -1,0 +1,3815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Next-Gen Financial Media — Pitch Prototype</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+              num: ['"Inter"', 'system-ui', 'sans-serif'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* Hide scrollbar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* TikTok-style vertical snap scroll */
+    .snap-container {
+      scroll-snap-type: y mandatory;
+    }
+    .snap-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    /* Live stream pulse ring */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .live-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #f43f5e;
+      animation: pulse-ring 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Real-time audio waveform bars */
+    @keyframes bar-wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .audio-bar {
+      transform-origin: bottom;
+      animation: bar-wave 1.05s ease-in-out infinite;
+    }
+
+    /* Subtle live background motion */
+    @keyframes subtle-zoom {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .live-bg-motion {
+      animation: subtle-zoom 9s ease-in-out infinite;
+    }
+
+    /* Bottom sheet slide-up */
+    @keyframes slide-up {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet-up {
+      animation: slide-up 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Toast notification */
+    @keyframes fade-in-down {
+      from { transform: translate(-50%, -12px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .animate-toast {
+      animation: fade-in-down 0.2s ease-out forwards;
+    }
+
+    /* Scroll-linked hide/show animation for top header & bottom nav */
+    .chrome-header {
+      max-height: 110px;
+      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.2s ease;
+    }
+    .chrome-header.is-hidden {
+      max-height: 0;
+      transform: translateY(-100%);
+      opacity: 0;
+      border-bottom-width: 0;
+      pointer-events: none;
+    }
+    #bottom-nav {
+      transition: margin-bottom 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.2s ease;
+    }
+    #bottom-nav.is-hidden {
+      margin-bottom: -68px;
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-200/80 text-slate-900 font-sans antialiased min-h-screen flex items-center justify-center sm:p-5 overflow-hidden select-none">
+
+  <!-- Mobile app frame -->
+  <div id="phone-frame"
+       class="relative w-full h-[100dvh] sm:w-[390px] sm:h-[844px] sm:max-h-[95vh] bg-white sm:rounded-[48px] sm:shadow-[0_24px_70px_-15px_rgba(15,23,42,0.35)] sm:border-[10px] sm:border-slate-900 flex flex-col overflow-hidden">
+
+    <!-- iOS-style status bar -->
+    <div id="status-bar" class="shrink-0 h-11 bg-slate-950 px-6 flex items-center justify-between text-[12px] font-semibold text-white z-30 transition-colors relative">
+      <span id="status-time" class="font-num tracking-tight">23:48</span>
+      <div class="hidden sm:block absolute left-1/2 -translate-x-1/2 top-2 w-24 h-6 bg-slate-900 rounded-full"></div>
+      <div class="flex items-center gap-1.5">
+        <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <div class="w-5 h-2.5 border border-current rounded-[3px] p-[1px] flex items-center">
+          <div class="w-full h-full bg-current rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast notification container -->
+    <div id="toast-container" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-[60] w-[88%] flex flex-col items-center gap-2"></div>
+
+    <!-- Main content area -->
+    <main id="app-content" class="flex-1 min-h-0 flex flex-col relative overflow-hidden bg-slate-50"></main>
+
+    <!-- Full overlay watch screen (LIVE room / Landscape video watch screen) -->
+    <div id="watch-overlay" class="hidden absolute inset-x-0 top-11 bottom-[68px] z-30 bg-white flex flex-col overflow-hidden"></div>
+
+    <!-- Slide overlay: Wallet screen (smoothly toggles over any tab) -->
+    <div id="wallet-overlay"
+         class="absolute inset-x-0 top-11 bottom-[68px] z-[35] bg-slate-50 flex flex-col overflow-hidden transform translate-y-full pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[0_-12px_30px_-10px_rgba(15,23,42,0.18)]"></div>
+
+    <!-- Bottom sheet modal (Chart / Trade / Comments / Company Info / Website / Article) -->
+    <div id="modal-backdrop" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end justify-center">
+      <div id="modal-sheet" class="w-full bg-white rounded-t-3xl shadow-2xl max-h-[86%] flex flex-col overflow-hidden animate-sheet-up"></div>
+    </div>
+
+    <!-- Bottom navigation: 5 tabs (Wallet on the far right) -->
+    <nav id="bottom-nav" class="shrink-0 h-[68px] bg-white border-t border-slate-200 px-1.5 pt-1.5 pb-4 sm:pb-5 z-40 relative">
+      <div class="grid grid-cols-5 items-center gap-0.5 h-full">
+        <!-- 1: Videos -->
+        <button onclick="switchBottomTab('video')" id="nav-video"
+                class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-[#0F4C81]">
+          <i data-lucide="play-square" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-bold">Videos</span>
+        </button>
+
+        <!-- 2: Media -->
+        <button onclick="switchBottomTab('media')" id="nav-media"
+                class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
+          <i data-lucide="newspaper" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">Media</span>
+        </button>
+
+        <!-- 3: Trending -->
+        <button onclick="switchBottomTab('products')" id="nav-products"
+                class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
+          <i data-lucide="flame" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">Trending</span>
+        </button>
+
+        <!-- 4: Community (Creator-hosted, light mode) -->
+        <button onclick="switchBottomTab('community')" id="nav-community"
+                class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
+          <i data-lucide="messages-square" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">Community</span>
+        </button>
+
+        <!-- 5 (Rightmost): Wallet -->
+        <button onclick="toggleWalletOverlay()" id="nav-wallet"
+                class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
+          <i data-lucide="wallet" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">Wallet</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- iPhone home indicator -->
+    <div class="hidden sm:block absolute bottom-1.5 left-1/2 -translate-x-1/2 w-32 h-1 bg-slate-300 rounded-full z-40 pointer-events-none"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Master Data (Assets & RWA / Vertical Videos / Landscape Videos / Media / Community)
+    // =========================================================================
+    const ASSETS = {
+      'NEXT': {
+        id: 'NEXT',
+        name: 'NextTech Inc.',
+        shortName: 'NEXT Stock',
+        category: 'stock',
+        sector: 'ai',
+        sectorLabel: 'AI & Tech',
+        popularityScore: 98,
+        yieldNum: 1.8,
+        categoryLabel: 'Equity • Official IR',
+        price: 28.50,
+        change: 5.4,
+        marketCap: '$2.28B',
+        volume: '1.28M shs',
+        yieldText: '1.8%',
+        unitLabel: 'shares',
+        companyInfo: {
+          code: 'TSE Prime 4280',
+          sector: 'IT & Telecom (GenAI Infrastructure)',
+          ceo: 'Kenichi Sato, President & CEO',
+          founded: 'April 2016',
+          employees: '1,240 (Consolidated)',
+          hpUrl: 'https://www.nexttech-ir.example.com',
+          hpTagline: 'Powering real-time enterprise decisions with next-gen AI compute infrastructure.',
+          per: '28.4x',
+          pbr: '4.12x',
+          roe: '19.8%',
+          equityRatio: '64.2%',
+          financials: {
+            period: 'FY2026 Q3 Cumulative',
+            revenue: '$321M',
+            revenueGrowth: '+42.1%',
+            opProfit: '$79.0M',
+            opMargin: '24.6%',
+            netProfit: '$54.1M',
+            highlights: [
+              'Enterprise AI cloud clients surpassed 2,140 companies (+58% YoY)',
+              'Full-year operating profit forecast revised upward from $96.7M to $114M (+17.9%)',
+              'Year-end dividend planned to increase by $0.03/share (annual dividend $0.52)'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/12', type: 'Earnings', title: 'FY2026 Q3 Consolidated Financial Results Summary' },
+            { date: '2026/02/12', type: 'Guidance', title: 'Notice of Upward Revision to Full-Year Earnings & Dividend Forecast' },
+            { date: '2026/01/20', type: 'Partnership', title: 'Joint Proof-of-Concept for Next-Gen IR Data Platform with 3 Major Banks' }
+          ]
+        },
+        series: {
+          '1D': [27.00, 27.20, 27.10, 27.47, 27.87, 27.73, 28.10, 28.33, 28.50],
+          '1W': [25.93, 26.13, 26.53, 26.33, 26.93, 27.40, 27.93, 28.20, 28.50],
+          '1M': [23.47, 24.07, 23.87, 24.93, 25.47, 26.07, 27.00, 27.87, 28.50],
+          '1Y': [16.00, 17.67, 19.27, 18.53, 20.80, 23.00, 24.80, 26.73, 28.50]
+        }
+      },
+      'QUANTUM-AI': {
+        id: 'QUANTUM-AI',
+        name: 'Quantum Cloud Inc.',
+        shortName: 'Q-AI Stock',
+        category: 'stock',
+        sector: 'ai',
+        sectorLabel: 'AI & Tech',
+        popularityScore: 87,
+        yieldNum: 0.9,
+        categoryLabel: 'Equity • AI Cloud',
+        price: 21.00,
+        change: 8.2,
+        marketCap: '$1.12B',
+        volume: '946K shs',
+        yieldText: '0.9%',
+        unitLabel: 'shares',
+        companyInfo: {
+          code: 'TSE Prime 4395',
+          sector: 'IT & Telecom (GPU Cloud)',
+          ceo: 'Tsubasa Nakamura, President & CEO',
+          founded: 'February 2018',
+          employees: '540',
+          hpUrl: 'https://www.quantum-cloud-ir.example.com',
+          hpTagline: 'Accelerating GenAI development with Japan-leading distributed GPU clusters.',
+          per: '34.1x',
+          pbr: '5.05x',
+          roe: '16.4%',
+          equityRatio: '58.9%',
+          financials: {
+            period: 'FY2026 Q3',
+            revenue: '$176M',
+            revenueGrowth: '+51.3%',
+            opProfit: '$38.8M',
+            opMargin: '22.0%',
+            netProfit: '$26.5M',
+            highlights: [
+              'GPU cluster utilization for domestic LLM developers exceeded 96%',
+              'Announced construction of 3rd hyperscale data center site in Hokkaido'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/15', type: 'Earnings', title: 'FY2026 Q3 Financial Results & Data Center Expansion Capex Plan' }
+          ]
+        },
+        series: {
+          '1D': [19.40, 19.60, 19.87, 20.07, 20.30, 20.53, 20.73, 20.87, 21.00],
+          '1W': [18.33, 18.73, 19.07, 19.33, 19.67, 20.13, 20.47, 20.73, 21.00],
+          '1M': [16.67, 17.20, 17.80, 18.27, 18.87, 19.47, 20.07, 20.60, 21.00],
+          '1Y': [12.13, 13.40, 14.60, 15.60, 16.80, 18.07, 19.27, 20.13, 21.00]
+        }
+      },
+      'ANIME-RWA': {
+        id: 'ANIME-RWA',
+        name: 'Anime Production Committee IP Token #2',
+        shortName: 'ANIME-RWA',
+        category: 'rwa',
+        sector: 'ip',
+        sectorLabel: 'Entertainment IP',
+        popularityScore: 95,
+        yieldNum: 8.2,
+        categoryLabel: 'RWA (Anime IP)',
+        price: 67,
+        change: 12.8,
+        marketCap: '$8.33M',
+        volume: '4,280 units',
+        yieldText: 'Est. 8.2%',
+        unitLabel: 'units',
+        companyInfo: {
+          code: 'RWA-IP02 (Security Token)',
+          sector: 'Entertainment IP & Content Royalties',
+          ceo: 'Manager: Japan IP Asset Management Inc.',
+          founded: 'Structured Oct 2025',
+          employees: '8 Production Committee Partners',
+          hpUrl: 'https://www.anime-rwa-official.example.com',
+          hpTagline: 'Co-creating global anime IP with fans — transparent streaming & merch revenue share.',
+          per: 'N/A',
+          pbr: '1.08x (vs. NAV)',
+          roe: 'Est. IRR 8.2%',
+          equityRatio: '100% Trust-Backed',
+          financials: {
+            period: 'Term 1 Operating Report (Flash)',
+            revenue: '$4.53M',
+            revenueGrowth: '+64.0%',
+            opProfit: '$1.93M',
+            opMargin: '42.6%',
+            netProfit: 'Pool $1.60M',
+            highlights: [
+              'North America & Asia SVOD licensing revenue tracking at 135% of initial plan',
+              'Holder perks include theatrical end-credit listing & exclusive fan meetup access',
+              'First payout projected at $2.73 per unit (8.2% annualized yield)'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/18', type: 'Report', title: 'Overseas Streaming Royalties Finalized & First Distribution Outlook' },
+            { date: '2026/01/30', type: 'IP News', title: 'Season 2 Production Greenlit & Global Merchandising License Signed' }
+          ]
+        },
+        series: {
+          '1D': [59.1, 59.7, 60.7, 61.6, 62.7, 63.7, 65.2, 66.1, 67.0],
+          '1W': [54.7, 56.0, 57.0, 58.0, 59.5, 61.0, 63.2, 65.0, 67.0],
+          '1M': [50.0, 51.3, 53.0, 54.0, 56.3, 58.7, 61.3, 64.0, 67.0],
+          '1Y': [33.3, 36.0, 40.7, 43.3, 48.0, 52.7, 57.3, 62.0, 67.0]
+        }
+      },
+      'MUSIC-RWA': {
+        id: 'MUSIC-RWA',
+        name: 'J-POP Master Recording Royalty RWA',
+        shortName: 'MUSIC-RWA',
+        category: 'rwa',
+        sector: 'ip',
+        sectorLabel: 'Entertainment IP',
+        popularityScore: 84,
+        yieldNum: 6.5,
+        categoryLabel: 'RWA (Music IP)',
+        price: 100,
+        change: 4.3,
+        marketCap: '$5.60M',
+        volume: '2,150 units',
+        yieldText: 'Est. 6.5%',
+        unitLabel: 'units',
+        companyInfo: {
+          code: 'RWA-MU04 (Music Rights ST)',
+          sector: 'Entertainment IP & Streaming Royalties',
+          ceo: 'Manager: Sound Capital Inc.',
+          founded: 'Structured Jul 2025',
+          employees: '120 Catalog Tracks',
+          hpUrl: 'https://www.music-rwa-official.example.com',
+          hpTagline: 'Quarterly distributions backed by global streaming royalties of hit J-POP tracks.',
+          per: 'N/A',
+          pbr: '1.04x (vs. NAV)',
+          roe: 'Est. IRR 6.5%',
+          equityRatio: '100% Copyright Trust',
+          financials: {
+            period: 'Term 2 Royalty Distribution Report',
+            revenue: '$1.28M',
+            revenueGrowth: '+28.4%',
+            opProfit: '$0.97M',
+            opMargin: '75.5%',
+            netProfit: 'Pool $0.85M',
+            highlights: [
+              'Overseas streaming plays grew +44% YoY across major platforms',
+              'Viral short-form video trends lifted total catalog revenue'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/11', type: 'Payout', title: 'Term 2 Streaming Royalty Results & Quarterly Distribution Confirmed' }
+          ]
+        },
+        series: {
+          '1D': [95.9, 96.3, 96.8, 97.3, 97.9, 98.6, 99.1, 99.5, 100.0],
+          '1W': [94.0, 94.7, 95.5, 96.3, 97.1, 97.9, 98.7, 99.4, 100.0],
+          '1M': [90.7, 91.9, 93.0, 94.1, 95.3, 96.5, 97.9, 99.0, 100.0],
+          '1Y': [80.0, 83.0, 86.0, 88.7, 91.7, 94.0, 96.3, 98.3, 100.0]
+        }
+      },
+      'SHIBUYA-RE': {
+        id: 'SHIBUYA-RE',
+        name: 'Shibuya Square Commercial Bldg. RWA',
+        shortName: 'SHIBUYA-RE',
+        category: 'rwa',
+        sector: 'realestate',
+        sectorLabel: 'Real Estate RWA',
+        popularityScore: 91,
+        yieldNum: 5.8,
+        categoryLabel: 'RWA (Real Estate)',
+        price: 333,
+        change: 2.1,
+        marketCap: '$32.0M',
+        volume: '890 units',
+        yieldText: '5.8%',
+        unitLabel: 'units',
+        companyInfo: {
+          code: 'RWA-RE08 (Real Estate ST)',
+          sector: 'Prime Urban Commercial Real Estate',
+          ceo: 'Asset Manager: Metropolitan Realty Inc.',
+          founded: 'Structured Jun 2024',
+          employees: 'Asset: 3-min walk from Shibuya Sta.',
+          hpUrl: 'https://www.shibuya-square-rwa.example.com',
+          hpTagline: 'Add prime Shibuya commercial real estate to your portfolio starting from $333.',
+          per: 'N/A',
+          pbr: '1.02x (Appraisal)',
+          roe: 'NOI Yield 5.8%',
+          equityRatio: 'LTV 42.0%',
+          financials: {
+            period: 'FY Dec 2025 (6-Month Period)',
+            revenue: '$1.43M',
+            revenueGrowth: '+6.4%',
+            opProfit: '$0.99M',
+            opMargin: '69.1%',
+            netProfit: '$0.93M',
+            highlights: [
+              'Maintained 98.4% occupancy with +7.2% rent revision on retail floors',
+              'Stable semi-annual distributions (latest payout: $9.67 per unit)',
+              'Independent appraisal value rose +4.8% above acquisition price'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/05', type: 'Earnings', title: 'Term 3 (FY Dec 2025) Real Estate Security Token Results & Distribution' },
+            { date: '2026/01/15', type: 'Occupancy', title: 'Notice Regarding Tenant Occupancy Rate (98.4%) as of Dec 2025' }
+          ]
+        },
+        series: {
+          '1D': [326.3, 327.3, 328.0, 329.0, 329.3, 331.0, 332.0, 332.7, 333.0],
+          '1W': [321.3, 322.7, 323.3, 325.0, 326.7, 328.3, 330.0, 332.0, 333.0],
+          '1M': [314.0, 316.0, 318.7, 320.0, 322.7, 326.0, 328.7, 331.0, 333.0],
+          '1Y': [293.3, 298.7, 303.3, 308.0, 313.3, 319.3, 324.0, 329.3, 333.0]
+        }
+      },
+      'GINZA-RE': {
+        id: 'GINZA-RE',
+        name: 'Ginza Luxury Hotel RWA',
+        shortName: 'GINZA-RE',
+        category: 'rwa',
+        sector: 'realestate',
+        sectorLabel: 'Real Estate RWA',
+        popularityScore: 82,
+        yieldNum: 6.2,
+        categoryLabel: 'RWA (Hotel Real Estate)',
+        price: 200,
+        change: 3.4,
+        marketCap: '$21.3M',
+        volume: '1,120 units',
+        yieldText: '6.2%',
+        unitLabel: 'units',
+        companyInfo: {
+          code: 'RWA-RE12 (Hotel Real Estate ST)',
+          sector: 'Inbound Hospitality & Hotel Real Estate',
+          ceo: 'Asset Manager: Ginza Asset Partners',
+          founded: 'Structured Mar 2025',
+          employees: '148 Rooms (4-min walk from Ginza Sta.)',
+          hpUrl: 'https://www.ginza-hotel-rwa.example.com',
+          hpTagline: 'Distributing room revenue from a premier Ginza hotel capturing inbound demand.',
+          per: 'N/A',
+          pbr: '1.05x (Appraisal)',
+          roe: 'NOI Yield 6.2%',
+          equityRatio: 'LTV 45.0%',
+          financials: {
+            period: 'FY Dec 2025 Operating Results',
+            revenue: '$2.28M',
+            revenueGrowth: '+18.5%',
+            opProfit: '$1.24M',
+            opMargin: '54.4%',
+            netProfit: '$1.08M',
+            highlights: [
+              '78% inbound guest ratio; Average Daily Rate (ADR) rose +19% YoY',
+              'Holders of 10+ units receive an annual hotel stay discount voucher'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/08', type: 'Occupancy', title: 'Jan 2026 Room Occupancy Rate (94.2%) & ADR Flash Report' }
+          ]
+        },
+        series: {
+          '1D': [193.4, 194.1, 195.0, 195.9, 196.7, 197.6, 198.5, 199.3, 200.0],
+          '1W': [190.7, 191.7, 192.7, 194.0, 195.2, 196.3, 197.9, 199.0, 200.0],
+          '1M': [186.0, 187.7, 189.3, 191.3, 193.3, 195.3, 197.0, 198.7, 200.0],
+          '1Y': [170.0, 174.0, 178.3, 182.0, 186.0, 190.0, 193.7, 197.0, 200.0]
+        }
+      },
+      'GREEN-BOND': {
+        id: 'GREEN-BOND',
+        name: 'EcoPower Digital Bond 2029',
+        shortName: 'GREEN-BOND',
+        category: 'stock',
+        sector: 'energy',
+        sectorLabel: 'Renewables & Bonds',
+        popularityScore: 86,
+        yieldNum: 3.4,
+        categoryLabel: 'Digital Bond',
+        price: 667,
+        change: 0.6,
+        marketCap: '$100M',
+        volume: '320 units',
+        yieldText: '3.4% Fixed',
+        unitLabel: 'units',
+        companyInfo: {
+          code: 'BOND-EP29 (Digital Bond)',
+          sector: 'Renewable Energy & Green Bonds',
+          ceo: 'Issuer: EcoPower Inc. (Makoto Suzuki, CEO)',
+          founded: 'August 2012',
+          employees: '680',
+          hpUrl: 'https://www.ecopower-ir.example.com',
+          hpTagline: 'Stable fixed-yield corporate bond backed by clean energy generation cash flows.',
+          per: 'Rating A- (JCR)',
+          pbr: 'Maturity Mar 2029',
+          roe: '3.40% Fixed APR',
+          equityRatio: 'Equity Ratio 51.8%',
+          financials: {
+            period: 'FY2026 Q3',
+            revenue: '$208M',
+            revenueGrowth: '+11.2%',
+            opProfit: '$45.6M',
+            opMargin: '21.9%',
+            netProfit: '$29.3M',
+            highlights: [
+              'Domestic solar & battery farm uptime exceeded plan with stable output',
+              'Semi-annual coupon payments (Mar & Sep) + clean energy loyalty points',
+              'Awarded top external Green Bond Framework rating "Green1(F)"'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/10', type: 'Earnings', title: 'FY2026 Q3 Financial Results & Bond Coupon Payment Schedule' },
+            { date: '2026/01/12', type: 'ESG', title: 'Publication of Annual CO2 Reduction Impact Report (FY2025)' }
+          ]
+        },
+        series: {
+          '1D': [662.7, 663.3, 663.7, 664.0, 664.7, 665.3, 665.7, 666.1, 667.0],
+          '1W': [660.7, 661.3, 662.3, 663.0, 664.0, 665.0, 665.7, 666.0, 667.0],
+          '1M': [656.7, 658.0, 659.3, 660.7, 662.0, 663.3, 664.7, 665.7, 667.0],
+          '1Y': [648.0, 650.7, 653.3, 656.0, 658.7, 660.7, 662.7, 664.7, 667.0]
+        }
+      },
+      'SOLAR-RWA': {
+        id: 'SOLAR-RWA',
+        name: 'Kyushu Mega-Solar Revenue RWA',
+        shortName: 'SOLAR-RWA',
+        category: 'rwa',
+        sector: 'energy',
+        sectorLabel: 'Renewables & Bonds',
+        popularityScore: 79,
+        yieldNum: 4.9,
+        categoryLabel: 'RWA (Renewable Energy)',
+        price: 133,
+        change: 1.5,
+        marketCap: '$16.3M',
+        volume: '760 units',
+        yieldText: '4.9%',
+        unitLabel: 'units',
+        companyInfo: {
+          code: 'RWA-EN03 (Infrastructure ST)',
+          sector: 'Renewable Power & PPA Revenue Share',
+          ceo: 'Operator: GreenGrid Asset Inc.',
+          founded: 'Structured Nov 2024',
+          employees: 'Capacity: 18.5MW (w/ Battery Storage)',
+          hpUrl: 'https://www.solar-rwa-official.example.com',
+          hpTagline: 'Fractionalized stable power-sale cash flows from battery-backed mega-solar farms.',
+          per: 'N/A',
+          pbr: '1.01x',
+          roe: 'Est. Yield 4.9%',
+          equityRatio: '20-Yr Fixed PPA',
+          financials: {
+            period: 'H2 2025 Generation & Payout Report',
+            revenue: '$0.99M',
+            revenueGrowth: '+4.8%',
+            opProfit: '$0.68M',
+            opMargin: '68.9%',
+            netProfit: '$0.63M',
+            highlights: [
+              'Grid-scale battery storage minimized curtailment losses',
+              'Long-term corporate PPA with major data centers locks in power rates'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/03', type: 'Output', title: 'Jan 2026 Power Generation & Sales Revenue Report Published' }
+          ]
+        },
+        series: {
+          '1D': [131.3, 131.6, 131.9, 132.1, 132.4, 132.7, 132.9, 133.1, 133.0],
+          '1W': [130.3, 130.8, 131.2, 131.7, 132.0, 132.4, 132.8, 133.1, 133.0],
+          '1M': [128.0, 128.8, 129.7, 130.4, 131.2, 131.9, 132.4, 132.9, 133.0],
+          '1Y': [123.3, 124.7, 126.0, 127.3, 128.7, 130.0, 131.3, 132.3, 133.0]
+        }
+      },
+      'AERO-TECH': {
+        id: 'AERO-TECH',
+        name: 'Sky Robotics Inc.',
+        shortName: 'AERO Stock',
+        category: 'stock',
+        sector: 'mobility',
+        sectorLabel: 'Robotics & Logistics',
+        popularityScore: 88,
+        yieldNum: 0.5,
+        categoryLabel: 'Equity • Growth Market',
+        price: 17.70,
+        change: -1.3,
+        marketCap: '$593M',
+        volume: '642K shs',
+        yieldText: '0.5%',
+        unitLabel: 'shares',
+        companyInfo: {
+          code: 'TSE Growth 6590',
+          sector: 'Machinery & Autonomous Drone Logistics',
+          ceo: 'Ren Takahashi, Representative Director & CEO',
+          founded: 'November 2018',
+          employees: '310',
+          hpUrl: 'https://www.skyrobotics-ir.example.com',
+          hpTagline: 'Redefining aerial logistics infrastructure with autonomous flight robotics.',
+          per: '46.2x',
+          pbr: '6.40x',
+          roe: '11.4%',
+          equityRatio: '72.5%',
+          financials: {
+            period: 'FY2026 Q3',
+            revenue: '$63.0M',
+            revenueGrowth: '+56.8%',
+            opProfit: '$4.13M',
+            opMargin: '6.6%',
+            netProfit: '$2.73M',
+            highlights: [
+              'Level 4 autonomous delivery drones expanded to 28 municipal hubs nationwide',
+              'Exited investment phase and achieved standalone Q3 operating profitability',
+              'Completed mass-production line expansion ahead of full-year FY2027 profitability'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/14', type: 'Earnings', title: 'FY2026 Q3 Financial Results & Quarterly Operating Profitability Milestone' },
+            { date: '2026/01/25', type: 'Order', title: 'Major Order of 120 Autonomous Delivery Drones from Leading Logistics Group' }
+          ]
+        },
+        series: {
+          '1D': [17.90, 17.93, 17.83, 17.87, 17.77, 17.73, 17.70, 17.63, 17.70],
+          '1W': [18.27, 18.13, 18.07, 18.20, 17.97, 17.87, 17.80, 17.73, 17.70],
+          '1M': [17.20, 17.60, 18.07, 18.40, 18.20, 18.00, 17.90, 17.77, 17.70],
+          '1Y': [13.20, 14.13, 15.60, 16.60, 17.47, 18.53, 18.07, 17.87, 17.70]
+        }
+      },
+      'EV-MOBILITY': {
+        id: 'EV-MOBILITY',
+        name: 'Next Mobility Autonomous Inc.',
+        shortName: 'NVM Stock',
+        category: 'stock',
+        sector: 'mobility',
+        sectorLabel: 'Robotics & Logistics',
+        popularityScore: 81,
+        yieldNum: 1.1,
+        categoryLabel: 'Equity • Autonomous',
+        price: 12.30,
+        change: 3.9,
+        marketCap: '$747M',
+        volume: '785K shs',
+        yieldText: '1.1%',
+        unitLabel: 'shares',
+        companyInfo: {
+          code: 'TSE Growth 6624',
+          sector: 'Transport Equipment • Level 4 Autonomous Buses',
+          ceo: 'Sho Inoue, President & CEO',
+          founded: 'May 2019',
+          employees: '420',
+          hpUrl: 'https://www.next-mobility-ir.example.com',
+          hpTagline: 'Autonomous driving OS solving regional transit and logistics driver shortages.',
+          per: '39.8x',
+          pbr: '4.85x',
+          roe: '13.2%',
+          equityRatio: '68.1%',
+          financials: {
+            period: 'FY2026 Q3',
+            revenue: '$94.7M',
+            revenueGrowth: '+38.4%',
+            opProfit: '$9.73M',
+            opMargin: '10.3%',
+            netProfit: '$6.53M',
+            highlights: [
+              'Commercial Level 4 autonomous bus deployments confirmed across 19 municipalities',
+              'Recurring monthly fleet-monitoring SaaS revenue reached 42% of total sales'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/13', type: 'Partnership', title: 'Basic Agreement with Major Railway Group for Autonomous Shuttle Rollout' }
+          ]
+        },
+        series: {
+          '1D': [11.80, 11.90, 11.93, 12.03, 12.07, 12.13, 12.19, 12.23, 12.30],
+          '1W': [11.40, 11.53, 11.63, 11.77, 11.87, 12.00, 12.10, 12.19, 12.30],
+          '1M': [10.80, 11.00, 11.27, 11.47, 11.67, 11.87, 12.03, 12.17, 12.30],
+          '1Y': [8.53, 9.07, 9.60, 10.13, 10.67, 11.20, 11.60, 11.97, 12.30]
+        }
+      }
+    };
+
+    const VERTICAL_VIDEOS = [
+      {
+        id: 'v1',
+        creator: 'NextTech Inc.',
+        avatarText: 'NT',
+        avatarBg: 'bg-[#0F4C81] text-white',
+        badge: 'Official IR',
+        isLive: true,
+        viewers: '3,420 watching',
+        category: 'ir',
+        popular: true,
+        following: true,
+        assetId: 'NEXT',
+        hpUrl: 'https://www.nexttech-ir.example.com',
+        bgGradient: 'from-slate-900 via-[#0F4C81] to-slate-950',
+        presenterLabel: 'CEO Speaking Live',
+        title: 'Q3 Earnings Live Breakdown & CEO Q&A: Behind the +42% Growth in GenAI Infrastructure Revenue',
+        slideSubtitle: 'FY2026 Q3 Earnings Briefing LIVE',
+        likes: 1248,
+        liked: false,
+        comments: [
+          { user: 'Takashi', text: 'Over 24% operating margin is huge! Appreciate the CEO explaining directly.', badge: 'Shareholder' },
+          { user: 'Miki_DCA', text: 'Would love to hear about next year global expansion progress too!', badge: '' },
+          { user: 'Yuta', text: '1-click buying straight from the live stream is so seamless.', badge: 'Certified' }
+        ]
+      },
+      {
+        id: 'v2',
+        creator: 'Kenji @ Retail Investor Ch',
+        avatarText: 'KJ',
+        avatarBg: 'bg-indigo-600 text-white',
+        badge: 'Verified Creator',
+        isLive: true,
+        viewers: '1,890 watching',
+        category: 'creator',
+        popular: true,
+        following: true,
+        assetId: 'NEXT',
+        hpUrl: 'https://www.nexttech-ir.example.com',
+        bgGradient: 'from-slate-900 via-indigo-900 to-slate-950',
+        presenterLabel: 'Real-Time Stock Analysis Live',
+        title: 'Earnings Breakdown in 10 Mins! Live Deep-Dive into Top AI Stocks & Digital Bonds',
+        slideSubtitle: 'Beginner-Friendly Visual Financial Statement Guide',
+        likes: 892,
+        liked: false,
+        comments: [
+          { user: 'Satoshi', text: 'Breaking down all the jargon makes this super easy to follow!', badge: '' },
+          { user: 'Ayaka', text: 'Watching Kenji right after the official IR stream is my routine.', badge: 'Certified' }
+        ]
+      },
+      {
+        id: 'v3',
+        creator: 'Anime Committee RWA Official',
+        avatarText: 'IP',
+        avatarBg: 'bg-violet-600 text-white',
+        badge: 'Official IR',
+        isLive: false,
+        viewers: '142K views',
+        category: 'ir',
+        popular: true,
+        following: false,
+        assetId: 'ANIME-RWA',
+        hpUrl: 'https://www.anime-rwa-official.example.com',
+        bgGradient: 'from-slate-900 via-violet-900 to-fuchsia-950',
+        presenterLabel: 'Official Promotional Video',
+        title: 'New Anime IP Revenue-Share Token #2! Become a Production Partner from $67',
+        slideSubtitle: 'Global Streaming Royalty-Backed RWA',
+        likes: 3410,
+        liked: false,
+        comments: [
+          { user: 'Haruto', text: 'Getting listed in the end credits is awesome! Just bought 2 units.', badge: 'Holder' },
+          { user: 'Rina', text: 'Love how overseas streaming royalties are transparently distributed.', badge: '' }
+        ]
+      },
+      {
+        id: 'v4',
+        creator: 'Minato Real Estate RWA Lab',
+        avatarText: 'MN',
+        avatarBg: 'bg-emerald-600 text-white',
+        badge: 'Verified Creator',
+        isLive: true,
+        viewers: '945 watching',
+        category: 'creator',
+        popular: false,
+        following: false,
+        assetId: 'SHIBUYA-RE',
+        hpUrl: 'https://www.shibuya-square-rwa.example.com',
+        bgGradient: 'from-slate-900 via-emerald-900 to-teal-950',
+        presenterLabel: 'Live On-Site from Shibuya',
+        title: 'Is 5.8% Yield on Shibuya Commercial RWA a Buy? On-Site Walkthrough & Occupancy Check',
+        slideSubtitle: '3 Mins from Shibuya Sta. • 98.4% Occupancy Verified',
+        likes: 615,
+        liked: false,
+        comments: [
+          { user: 'Koji', text: 'Creators who actually visit the property on-site earn real trust.', badge: '' },
+          { user: 'Naomi', text: 'Wild that you can own a piece of a Shibuya building for $333 now.', badge: 'Certified' }
+        ]
+      }
+    ];
+
+    const HORIZONTAL_VIDEOS = [
+      {
+        id: 'h1',
+        creator: 'NextTech Inc. IR',
+        avatarText: 'NT',
+        avatarBg: 'bg-[#0F4C81] text-white',
+        badge: 'Official IR',
+        isLive: true,
+        duration: 'LIVE',
+        views: '4,820 watching',
+        category: 'ir',
+        popular: true,
+        following: true,
+        featured: true,
+        assetId: 'NEXT',
+        thumbGradient: 'from-[#0F4C81] via-sky-800 to-slate-900',
+        thumbTag: 'Earnings Briefing: Uncut Live',
+        title: '[Full Version] FY2026 Q3 Earnings Briefing & Joint Institutional/Retail Investor Q&A',
+        likes: 2140,
+        liked: false,
+        comments: [
+          { user: 'Kazuya', text: 'Crystal-clear deck. Excited about the higher dividend payout target!', badge: 'Shareholder' },
+          { user: 'Yui', text: 'Great impression seeing the CEO carefully answer retail investor questions.', badge: '' }
+        ]
+      },
+      {
+        id: 'h2',
+        creator: 'EcoPower Inc. IR',
+        avatarText: 'EP',
+        avatarBg: 'bg-teal-600 text-white',
+        badge: 'Official IR',
+        isLive: false,
+        duration: '14:22',
+        views: '32K views',
+        category: 'ir',
+        popular: true,
+        following: false,
+        featured: false,
+        assetId: 'GREEN-BOND',
+        thumbGradient: 'from-emerald-700 via-teal-800 to-slate-900',
+        thumbTag: 'Digital Bonds Explained',
+        title: 'How 3.4% Fixed-Yield Green Bonds Work & Real-Time Power Plant Operations Report',
+        likes: 980,
+        liked: false,
+        comments: [
+          { user: 'Shota', text: 'Added this to my portfolio for the stable fixed-income sleeve.', badge: 'Holder' }
+        ]
+      },
+      {
+        id: 'h3',
+        creator: 'Kenji @ Retail Investor Ch',
+        avatarText: 'KJ',
+        avatarBg: 'bg-indigo-600 text-white',
+        badge: 'Verified Creator',
+        isLive: true,
+        duration: 'LIVE',
+        views: '2,150 watching',
+        category: 'creator',
+        popular: true,
+        following: true,
+        featured: false,
+        assetId: 'QUANTUM-AI',
+        thumbGradient: 'from-indigo-700 via-blue-900 to-slate-950',
+        thumbTag: 'AI Cloud Stocks Comparison',
+        title: 'Rapid GPU Cloud Growth! Quantum Cloud vs. NextTech Earnings Comparison LIVE',
+        likes: 1520,
+        liked: false,
+        comments: [
+          { user: 'Daiki', text: 'Instantly understood the margin gap between these two companies!', badge: 'Certified' }
+        ]
+      },
+      {
+        id: 'h4',
+        creator: 'Sky Robotics IR',
+        avatarText: 'SR',
+        avatarBg: 'bg-sky-600 text-white',
+        badge: 'Official IR',
+        isLive: false,
+        duration: '09:45',
+        views: '19K views',
+        category: 'ir',
+        popular: false,
+        following: false,
+        featured: false,
+        assetId: 'AERO-TECH',
+        thumbGradient: 'from-sky-700 via-slate-800 to-slate-950',
+        thumbTag: 'Level 4 Autonomous Demo',
+        title: 'Quarterly Profitability Achieved! On-Site Footage of 28-Hub Drone Logistics Network',
+        likes: 740,
+        liked: false,
+        comments: [
+          { user: 'Ryo', text: 'Reassuring to see transparent IR right at their profitability inflection point.', badge: '' }
+        ]
+      },
+      {
+        id: 'h5',
+        creator: 'Minato Real Estate RWA Lab',
+        avatarText: 'MN',
+        avatarBg: 'bg-emerald-600 text-white',
+        badge: 'Verified Creator',
+        isLive: false,
+        duration: '18:10',
+        views: '26K views',
+        category: 'creator',
+        popular: true,
+        following: false,
+        featured: false,
+        assetId: 'GINZA-RE',
+        thumbGradient: 'from-amber-700 via-slate-800 to-slate-950',
+        thumbTag: 'Ginza Hotel RWA Review',
+        title: '94% Inbound Occupancy! Yield Comparison: Ginza Hotel RWA vs. Shibuya Commercial RWA',
+        likes: 1105,
+        liked: false,
+        comments: [
+          { user: 'Mana', text: 'Did not know it included hotel stay perks! Thanks for the detailed review.', badge: '' }
+        ]
+      }
+    ];
+
+    const MEDIA_ARTICLES = [
+      {
+        id: 'm1',
+        category: 'news',
+        categoryLabel: 'Breaking',
+        tag: '#AI-Chips & Cloud',
+        time: '1h ago',
+        title: 'NextTech Raises Full-Year Operating Profit Forecast to $114M on Surging Enterprise GenAI Contracts',
+        summary: 'NextTech Inc., a GenAI compute infrastructure provider, announced on the 12th an upward revision to its FY2026 consolidated operating profit forecast from $96.7M to $114M (+48% YoY), alongside a year-end dividend hike.',
+        body: [
+          'NextTech reported cumulative Q3 revenue of $321M (+42.1% YoY) with a record-high operating profit margin of 24.6%.',
+          'Enterprise AI cloud clients surpassed 2,140 companies, significantly lifting recurring subscription revenue and driving margin expansion.',
+          'CEO Kenichi Sato also appeared on the in-app Official IR livestream to answer retail investor questions directly, sparking a surge in real-time 1-click buy orders.'
+        ],
+        thumbGradient: 'from-slate-900 via-[#0F4C81] to-sky-700',
+        thumbBadge: 'Earnings Flash',
+        thumbLabel: 'NEXT TECH +42.1%',
+        assetId: 'NEXT'
+      },
+      {
+        id: 'm2',
+        category: 'rwa',
+        categoryLabel: 'RWA',
+        tag: '#Anime-IP & Tokens',
+        time: '3h ago',
+        title: 'Anime Production RWA #2 Sees Overseas Streaming Royalties Hit 135% of Plan; Payout Outlook Raised',
+        summary: 'Strong SVOD licensing sales across North America and Asia are tracking toward an estimated 8.2% annualized distribution yield.',
+        body: [
+          'Japan IP Asset Management released its Term 1 flash operating report for Anime Production Committee IP Token #2.',
+          'International streaming licensing deals significantly outperformed initial projections, expanding the distribution pool for retail holders investing from $67 per unit.',
+          'Younger investors are rapidly adopting the model, which lets fans support productions while receiving transparent royalty payouts.'
+        ],
+        thumbGradient: 'from-violet-900 via-fuchsia-800 to-indigo-900',
+        thumbBadge: 'RWA Market',
+        thumbLabel: 'IP TOKEN 8.2%',
+        assetId: 'ANIME-RWA'
+      },
+      {
+        id: 'm3',
+        category: 'ir',
+        categoryLabel: 'Corporate IR',
+        tag: '#RealEstate-ST & Inbound',
+        time: '5h ago',
+        title: 'Prime Shibuya & Ginza Commercial RWAs Hold 98%+ Occupancy as Rent Revisions Boost Income Yield',
+        summary: 'Driven by surging inbound tourism and office return trends, prime central Tokyo real estate security tokens continue delivering resilient distributions.',
+        body: [
+          'Latest operating updates for Shibuya Square Commercial Bldg. RWA and Ginza Luxury Hotel RWA confirmed sustained high occupancy across both properties.',
+          'Upward retail rent revisions and rising hotel ADRs are boosting investor demand for inflation-resilient real-world assets.'
+        ],
+        thumbGradient: 'from-emerald-800 via-teal-800 to-slate-900',
+        thumbBadge: 'Real Estate RWA',
+        thumbLabel: 'SHIBUYA 98.4%',
+        assetId: 'SHIBUYA-RE'
+      },
+      {
+        id: 'm4',
+        category: 'edu',
+        categoryLabel: 'Education',
+        tag: '#DigitalBonds & Allocation',
+        time: '8h ago',
+        title: 'What Are 3.4% Fixed Green Digital Bonds? A Beginner Guide to Diversifying Stocks & RWAs',
+        summary: 'Learn how pairing fixed-yield digital corporate bonds with high-growth equities can stabilize overall portfolio volatility.',
+        body: [
+          'Backed by renewable power generation cash flows, green digital corporate bonds offer semi-annual fixed coupons plus clean energy reward points.',
+          'This guide walks beginners through a core-satellite strategy combining AI/robotics growth stocks, high-yield RWAs, and stable digital bonds.'
+        ],
+        thumbGradient: 'from-teal-800 via-cyan-800 to-slate-900',
+        thumbBadge: 'Investor Guide',
+        thumbLabel: 'GREEN BOND 3.4%',
+        assetId: 'GREEN-BOND'
+      }
+    ];
+
+    // Community (Creator-hosted, follower-participation Discord-style groups)
+    const COMMUNITY_SERVERS = [
+      {
+        id: 'srv1',
+        name: 'NextTech IR Community',
+        hostCreator: 'NextTech Inc.',
+        hostBadge: 'Official IR (Host)',
+        joined: true,
+        shortIcon: 'NT',
+        iconBg: 'bg-gradient-to-br from-[#0F4C81] to-sky-500 text-white',
+        bannerGradient: 'from-sky-600 via-[#0F4C81] to-indigo-700',
+        bannerTitle: 'NEXT TECH',
+        bannerSub: 'OFFICIAL IR COMMUNITY',
+        members: '2,727 members',
+        verified: true,
+        unreadCount: 0,
+        hasUnreadDot: true,
+        categories: [
+          {
+            name: 'information',
+            channels: [
+              {
+                id: 'ch1',
+                type: 'text',
+                emoji: '🎈',
+                name: 'welcome',
+                unread: false,
+                messages: [
+                  { user: 'NextTech IR Official', badge: 'Official', avatarBg: 'bg-[#0F4C81]', avatarText: 'NT', time: 'Today 09:00', text: 'Welcome to the Official NextTech IR Community! Get earnings flashes, shareholder Q&As, and live briefing alerts right here.' },
+                  { user: 'Takashi', badge: 'Shareholder', avatarBg: 'bg-emerald-600', avatarText: 'T', time: 'Today 12:15', text: 'The Q3 earnings livestream was awesome! Added more shares straight from the app 🙌' }
+                ]
+              },
+              {
+                id: 'ch2',
+                type: 'announce',
+                emoji: '📢',
+                name: 'announcements',
+                unread: false,
+                messages: [
+                  { user: 'NextTech IR Official', badge: 'Official', avatarBg: 'bg-[#0F4C81]', avatarText: 'NT', time: 'Today 18:00', text: '[Notice] We published our timely disclosure on upward full-year profit guidance and dividend increase. Check Company Info for full details.' }
+                ]
+              },
+              {
+                id: 'ch3',
+                type: 'text',
+                emoji: '👤',
+                name: 'introductions',
+                unread: false,
+                messages: [
+                  { user: 'Miki_DCA', badge: '', avatarBg: 'bg-pink-600', avatarText: 'M', time: 'Yesterday 20:10', text: 'Dollar-cost averaging into AI stocks and real estate RWAs! Nice to meet everyone ✨' }
+                ]
+              }
+            ]
+          },
+          {
+            name: 'AI & Earnings Analysis (IR)',
+            channels: [
+              {
+                id: 'ch4',
+                type: 'text',
+                emoji: '💬',
+                name: 'earnings-chat',
+                unread: false,
+                messages: [
+                  { user: 'Kenji @ Verified Creator', badge: 'Verified', avatarBg: 'bg-indigo-600', avatarText: 'KJ', time: 'Today 21:30', text: '24.6% operating margin beat consensus. Enterprise client acquisition momentum is especially strong.' },
+                  { user: 'Yuta', badge: 'Certified', avatarBg: 'bg-sky-600', avatarText: 'Y', time: 'Today 21:42', text: 'Want to ask about overseas expansion costs during the next CEO live Q&A!' }
+                ]
+              },
+              {
+                id: 'ch5',
+                type: 'text',
+                emoji: '🙋',
+                name: 'ask-the-ceo',
+                unread: false,
+                messages: [
+                  { user: 'Satoshi', badge: 'Shareholder', avatarBg: 'bg-amber-600', avatarText: 'S', time: 'Today 19:20', text: 'Would love to hear if there are any plans for shareholder perks or RWA integrations!' }
+                ]
+              },
+              {
+                id: 'ch6',
+                type: 'text',
+                emoji: '💻',
+                name: 'research-reports',
+                unread: true,
+                messages: [
+                  { user: 'Ayaka', badge: 'Certified', avatarBg: 'bg-violet-600', avatarText: 'A', time: 'Today 22:05', text: 'Put together a PER & growth rate comparison sheet across the top 3 AI cloud stocks 📊' }
+                ]
+              }
+            ]
+          },
+          {
+            name: 'RWA & Portfolio',
+            channels: [
+              {
+                id: 'ch7',
+                type: 'text',
+                emoji: '💬',
+                name: 'rwa-chat',
+                unread: false,
+                messages: [
+                  { user: 'Haruto', badge: 'Holder', avatarBg: 'bg-violet-600', avatarText: 'H', time: 'Today 20:50', text: 'Holding a balanced mix of Anime IP tokens and NEXT shares!' }
+                ]
+              },
+              {
+                id: 'ch8',
+                type: 'text',
+                emoji: '🙋',
+                name: 'beginner-qa',
+                unread: false,
+                messages: [
+                  { user: 'Rina', badge: '', avatarBg: 'bg-teal-600', avatarText: 'R', time: 'Today 17:40', text: 'Are there any platform fees for connecting a wallet and placing 1-click orders?' }
+                ]
+              },
+              {
+                id: 'ch9',
+                type: 'text',
+                emoji: '🗾',
+                name: 'japan-equities',
+                unread: false,
+                messages: [
+                  { user: 'Koji', badge: '', avatarBg: 'bg-slate-600', avatarText: 'K', time: 'Today 15:10', text: 'Nikkei is holding strong and capital is rotating back into semiconductors & AI!' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'srv2',
+        name: 'Anime IP Committee RWA',
+        hostCreator: 'Anime Committee RWA Official',
+        hostBadge: 'Official IR (Host)',
+        joined: true,
+        shortIcon: 'IP',
+        iconBg: 'bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white',
+        bannerGradient: 'from-violet-600 via-fuchsia-600 to-indigo-700',
+        bannerTitle: 'ANIME IP RWA',
+        bannerSub: 'OFFICIAL PRODUCTION PARTNERS',
+        members: '4,180 members',
+        verified: true,
+        unreadCount: 0,
+        hasUnreadDot: true,
+        categories: [
+          {
+            name: 'information',
+            channels: [
+              {
+                id: 'a1',
+                type: 'text',
+                emoji: '🎈',
+                name: 'welcome-and-perks',
+                unread: false,
+                messages: [
+                  { user: 'Committee Official', badge: 'Official', avatarBg: 'bg-violet-600', avatarText: 'IP', time: 'Today 10:00', text: 'Season 2 greenlit! Submit your name via the holder form for the theatrical end credits 🎬' }
+                ]
+              },
+              {
+                id: 'a2',
+                type: 'announce',
+                emoji: '📢',
+                name: 'payout-updates',
+                unread: true,
+                messages: [
+                  { user: 'Committee Official', badge: 'Official', avatarBg: 'bg-violet-600', avatarText: 'IP', time: 'Today 16:30', text: 'North America SVOD licensing revenue reached 135% of initial target!' }
+                ]
+              }
+            ]
+          },
+          {
+            name: 'Fans & Holders',
+            channels: [
+              {
+                id: 'a3',
+                type: 'text',
+                emoji: '💬',
+                name: 'episode-discussion',
+                unread: false,
+                messages: [
+                  { user: 'Haruto', badge: 'Holder', avatarBg: 'bg-fuchsia-600', avatarText: 'H', time: 'Today 22:15', text: 'The animation in the latest episode was unreal! Bought more units to support 🔥' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'srv3',
+        name: 'Kenji Stock Research Lab',
+        hostCreator: 'Kenji @ Retail Investor Ch',
+        hostBadge: 'Verified Creator (Host)',
+        joined: true,
+        shortIcon: 'KJ',
+        iconBg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white',
+        bannerGradient: 'from-amber-500 via-orange-600 to-rose-600',
+        bannerTitle: 'KENJI LAB',
+        bannerSub: 'VERIFIED CREATOR • EARNINGS LAB',
+        members: '8,540 members',
+        verified: true,
+        unreadCount: 742,
+        hasUnreadDot: true,
+        categories: [
+          {
+            name: 'information',
+            channels: [
+              {
+                id: 'k1',
+                type: 'announce',
+                emoji: '📢',
+                name: 'live-schedule',
+                unread: false,
+                messages: [
+                  { user: 'Kenji @ Verified Creator', badge: 'Verified', avatarBg: 'bg-indigo-600', avatarText: 'KJ', time: 'Today 19:00', text: 'Going live tonight at 10 PM comparing AI cloud stocks & real estate RWAs!' }
+                ]
+              }
+            ]
+          },
+          {
+            name: 'Investor Discussion',
+            channels: [
+              {
+                id: 'k2',
+                type: 'text',
+                emoji: '💬',
+                name: 'top-picks-chat',
+                unread: true,
+                messages: [
+                  { user: 'Daiki', badge: 'Certified', avatarBg: 'bg-blue-600', avatarText: 'D', time: 'Today 22:20', text: 'Did everyone see the Quantum Cloud data center expansion news?' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'srv4',
+        name: 'Shibuya Real Estate RWA Owners',
+        hostCreator: 'Minato Real Estate RWA Lab',
+        hostBadge: 'Verified Creator (Host)',
+        joined: false,
+        shortIcon: 'RE',
+        iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-700 text-white',
+        bannerGradient: 'from-emerald-600 via-teal-600 to-cyan-700',
+        bannerTitle: 'SHIBUYA RWA',
+        bannerSub: 'PRIME COMMERCIAL HOLDERS',
+        members: '1,390 members',
+        verified: true,
+        unreadCount: 7,
+        hasUnreadDot: false,
+        categories: [
+          {
+            name: 'Property Reports',
+            channels: [
+              {
+                id: 'r1',
+                type: 'text',
+                emoji: '🏢',
+                name: 'occupancy-and-rent',
+                unread: false,
+                messages: [
+                  { user: 'Minato @ RWA Lab', badge: 'Verified', avatarBg: 'bg-emerald-600', avatarText: 'MN', time: 'Today 14:00', text: 'Occupancy held steady at 98.4% this month! Retail floors were packed all weekend.' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'srv5',
+        name: 'Green Bond & ESG Club',
+        hostCreator: 'EcoPower Inc. IR',
+        hostBadge: 'Official IR (Host)',
+        joined: false,
+        shortIcon: 'EP',
+        iconBg: 'bg-gradient-to-br from-teal-500 to-cyan-700 text-white',
+        bannerGradient: 'from-teal-600 via-cyan-600 to-sky-700',
+        bannerTitle: 'ECO BOND',
+        bannerSub: 'FIXED INCOME & ESG',
+        members: '980 members',
+        verified: false,
+        unreadCount: 193,
+        hasUnreadDot: true,
+        categories: [
+          {
+            name: 'Fixed Income Chat',
+            channels: [
+              {
+                id: 'e1',
+                type: 'text',
+                emoji: '🌱',
+                name: 'bonds-and-yield',
+                unread: false,
+                messages: [
+                  { user: 'Kazuya', badge: '', avatarBg: 'bg-teal-600', avatarText: 'K', time: 'Yesterday 21:00', text: '3.4% fixed digital green bonds fit nicely in the defensive part of my portfolio.' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'srv6',
+        name: 'Robotics & Autonomy Tech Club',
+        hostCreator: 'Sky Robotics IR',
+        hostBadge: 'Official IR (Host)',
+        joined: true,
+        shortIcon: 'SR',
+        iconBg: 'bg-gradient-to-br from-sky-500 to-blue-700 text-white',
+        bannerGradient: 'from-sky-600 via-blue-600 to-indigo-700',
+        bannerTitle: 'SKY ROBOTICS',
+        bannerSub: 'NEXT-GEN MOBILITY LAB',
+        members: '1,640 members',
+        verified: true,
+        unreadCount: 2,
+        hasUnreadDot: false,
+        categories: [
+          {
+            name: 'Tech Flash',
+            channels: [
+              {
+                id: 's1',
+                type: 'text',
+                emoji: '🚁',
+                name: 'level4-flight-news',
+                unread: false,
+                messages: [
+                  { user: 'Ryo', badge: '', avatarBg: 'bg-sky-600', avatarText: 'R', time: 'Today 11:30', text: 'Expanding to 28 municipal hubs is a huge milestone!' }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. App State Management
+    // =========================================================================
+    const state = {
+      bottomTab: 'video',        // 'video' | 'media' | 'products' | 'community'
+      walletOpen: false,         // Wallet overlay toggle state
+      videoMode: 'horizontal',   // 'horizontal' (Videos, default) | 'vertical' (LIVE)
+      videoFilter: 'all',        // 'all' | 'ir' | 'creator' | 'following' | 'popular'
+      activeVerticalIndex: 0,
+      activeLiveRoomId: null,    // Watch room opened only when tapping LIVE
+      watchingHorizontalId: null,// Watch screen opened only when tapping landscape video
+      mediaTab: 'all',           // 'all' | 'news' | 'ir' | 'rwa' | 'edu'
+      productFilter: 'all',      // 'all' | 'ai' | 'ip' | 'realestate' | 'energy' | 'mobility'
+      productSort: 'popular',    // 'popular' | 'change' | 'yield'
+      community: {
+        serverId: 'srv1',
+        channelId: 'ch1',
+        viewingChat: false,
+        collapsedCategories: {}
+      },
+      chartRange: '1D',
+      tradeDraft: {
+        assetId: 'NEXT',
+        side: 'buy',             // 'buy' | 'sell'
+        orderType: 'market',     // 'market' | 'limit'
+        amount: 500,
+        source: 'Brokerage API (Primary)'
+      },
+      wallet: {
+        cash: 8500,
+        holdings: {
+          'NEXT': 50,
+          'ANIME-RWA': 5,
+          'SHIBUYA-RE': 2
+        },
+        history: [
+          { time: 'Today 21:14', side: 'buy', assetId: 'NEXT', qty: 10, total: 285, source: 'Brokerage API' },
+          { time: 'Yesterday 18:30', side: 'buy', assetId: 'ANIME-RWA', qty: 2, total: 134, source: 'External Wallet' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. Utility Functions
+    // =========================================================================
+    function formatUSD(num) {
+      const hasDecimals = Math.abs(num % 1) > 0.001;
+      return '$' + num.toLocaleString('en-US', {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatChange(val) {
+      return (val >= 0 ? '+' : '') + val.toFixed(1) + '%';
+    }
+
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {
+        console.warn('Lucide icon render skipped:', e);
+      }
+    }
+
+    function showToast(message, iconName = 'check-circle-2', theme = 'brand') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        brand: 'bg-[#0F4C81] text-white border-sky-400/30',
+        success: 'bg-emerald-600 text-white border-emerald-300/30',
+        dark: 'bg-slate-900/95 text-white border-white/15',
+        warn: 'bg-rose-600 text-white border-rose-300/30'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `animate-toast pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-2xl shadow-xl border text-xs font-bold ${styles[theme] || styles.brand}`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+
+      container.innerHTML = '';
+      container.appendChild(toast);
+      refreshIcons();
+
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.25s ease';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 260);
+      }, 2200);
+    }
+
+    function getFilteredVideos(list) {
+      if (state.videoFilter === 'all') return list;
+      if (state.videoFilter === 'ir') return list.filter(v => v.category === 'ir');
+      if (state.videoFilter === 'creator') return list.filter(v => v.category === 'creator');
+      if (state.videoFilter === 'following') return list.filter(v => v.following);
+      if (state.videoFilter === 'popular') return list.filter(v => v.popular);
+      return list;
+    }
+
+    function findStreamById(id) {
+      return VERTICAL_VIDEOS.find(v => v.id === id) || HORIZONTAL_VIDEOS.find(h => h.id === id) || null;
+    }
+
+    function getRelatedStreamsByAsset(assetId) {
+      const direct = [];
+      VERTICAL_VIDEOS.forEach(v => {
+        if (v.assetId === assetId) direct.push({ type: 'vertical', item: v });
+      });
+      HORIZONTAL_VIDEOS.forEach(h => {
+        if (h.assetId === assetId) direct.push({ type: 'horizontal', item: h });
+      });
+      if (direct.length > 0) return direct;
+
+      const targetSector = ASSETS[assetId] ? ASSETS[assetId].sector : 'ai';
+      const fallback = [];
+      VERTICAL_VIDEOS.forEach(v => {
+        if (ASSETS[v.assetId] && ASSETS[v.assetId].sector === targetSector) {
+          fallback.push({ type: 'vertical', item: v });
+        }
+      });
+      HORIZONTAL_VIDEOS.forEach(h => {
+        if (ASSETS[h.assetId] && ASSETS[h.assetId].sector === targetSector) {
+          fallback.push({ type: 'horizontal', item: h });
+        }
+      });
+      if (fallback.length > 0) return fallback.slice(0, 3);
+      return [
+        { type: 'vertical', item: VERTICAL_VIDEOS[0] },
+        { type: 'vertical', item: VERTICAL_VIDEOS[1] }
+      ];
+    }
+
+    function jumpToCreatorStream(type, id) {
+      closeModalSheet();
+      state.bottomTab = 'video';
+      updateBottomNavUI();
+
+      if (type === 'vertical') {
+        state.videoMode = 'vertical';
+        state.watchingHorizontalId = null;
+        const v = VERTICAL_VIDEOS.find(x => x.id === id);
+        renderApp();
+        if (v && v.isLive) {
+          openLiveRoom(v.id);
+        } else {
+          state.activeLiveRoomId = null;
+          document.getElementById('watch-overlay').classList.add('hidden');
+          const filtered = getFilteredVideos(VERTICAL_VIDEOS);
+          const idx = filtered.findIndex(x => x.id === id);
+          if (idx >= 0) {
+            const feed = document.getElementById('vertical-snap-feed');
+            if (feed) feed.scrollTo({ top: idx * feed.clientHeight, behavior: 'smooth' });
+          }
+        }
+      } else {
+        state.videoMode = 'horizontal';
+        state.activeLiveRoomId = null;
+        renderApp();
+        openHorizontalWatch(id);
+      }
+    }
+
+    function updateStatusBarTheme() {
+      const bar = document.getElementById('status-bar');
+      if (!bar) return;
+      const isDarkTop = !state.walletOpen && (
+        (state.bottomTab === 'video' && state.videoMode === 'vertical' && !state.watchingHorizontalId) ||
+        Boolean(state.activeLiveRoomId)
+      );
+      if (isDarkTop) {
+        bar.className = 'shrink-0 h-11 bg-slate-950 px-6 flex items-center justify-between text-[12px] font-semibold text-white z-30 transition-colors relative';
+      } else {
+        bar.className = 'shrink-0 h-11 bg-white px-6 flex items-center justify-between text-[12px] font-semibold text-slate-800 z-30 border-b border-slate-100 transition-colors relative';
+      }
+    }
+
+    // =========================================================================
+    // 4. Navigation Controls
+    // =========================================================================
+    function setVideoScrollChromeHidden(hidden) {
+      const topHeader = document.getElementById('horizontal-top-header');
+      const bottomNav = document.getElementById('bottom-nav');
+      if (topHeader) topHeader.classList.toggle('is-hidden', hidden);
+      if (bottomNav) bottomNav.classList.toggle('is-hidden', hidden);
+    }
+
+    function switchBottomTab(tab) {
+      setVideoScrollChromeHidden(false);
+      state.bottomTab = tab;
+      state.walletOpen = false;
+      state.watchingHorizontalId = null;
+      state.activeLiveRoomId = null;
+      const watchEl = document.getElementById('watch-overlay');
+      if (watchEl) watchEl.classList.add('hidden');
+      updateWalletOverlayUI();
+      updateBottomNavUI();
+      renderApp();
+    }
+
+    function toggleWalletOverlay() {
+      setVideoScrollChromeHidden(false);
+      state.walletOpen = !state.walletOpen;
+      if (state.walletOpen) {
+        renderWalletOverlay();
+      }
+      updateWalletOverlayUI();
+      updateBottomNavUI();
+      updateStatusBarTheme();
+    }
+
+    function updateWalletOverlayUI() {
+      const overlay = document.getElementById('wallet-overlay');
+      if (!overlay) return;
+      if (state.walletOpen) {
+        overlay.classList.remove('translate-y-full', 'pointer-events-none');
+        overlay.classList.add('translate-y-0', 'pointer-events-auto');
+      } else {
+        overlay.classList.remove('translate-y-0', 'pointer-events-auto');
+        overlay.classList.add('translate-y-full', 'pointer-events-none');
+      }
+    }
+
+    function renderWalletOverlay() {
+      const overlay = document.getElementById('wallet-overlay');
+      if (!overlay) return;
+      renderWalletTab(overlay);
+      refreshIcons();
+    }
+
+    function updateBottomNavUI() {
+      ['video', 'media', 'products', 'community', 'wallet'].forEach(t => {
+        const btn = document.getElementById('nav-' + t);
+        if (!btn) return;
+        const isActive = state.walletOpen ? (t === 'wallet') : (t === state.bottomTab);
+        if (isActive) {
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-[#0F4C81] bg-blue-50/70';
+          btn.querySelector('span').className = 'text-[10px] font-extrabold';
+        } else {
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-slate-400 hover:text-slate-600';
+          btn.querySelector('span').className = 'text-[10px] font-semibold';
+        }
+      });
+    }
+
+    function setVideoMode(mode) {
+      setVideoScrollChromeHidden(false);
+      state.videoMode = mode;
+      state.activeVerticalIndex = 0;
+      renderApp();
+    }
+
+    function setVideoFilter(filter) {
+      setVideoScrollChromeHidden(false);
+      state.videoFilter = filter;
+      state.activeVerticalIndex = 0;
+      renderApp();
+    }
+
+    function renderApp() {
+      updateStatusBarTheme();
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      if (state.bottomTab === 'video') {
+        renderVideoTab(container);
+      } else if (state.bottomTab === 'media') {
+        renderMediaTab(container);
+      } else if (state.bottomTab === 'products') {
+        renderProductsTab(container);
+      } else if (state.bottomTab === 'community') {
+        renderCommunityTab(container);
+      } else if (state.bottomTab === 'wallet') {
+        renderWalletTab(container);
+      }
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 5. TAB 1: Videos Tab (TikTok-style Vertical LIVE + YouTube-style Landscape Grid)
+    // =========================================================================
+    function renderModeSegment(isDark) {
+      const isLive = state.videoMode === 'vertical';
+      if (isDark) {
+        return `
+          <div class="inline-flex items-center p-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 shrink-0">
+            <button onclick="setVideoMode('horizontal')"
+                    class="px-2.5 py-1 rounded-full text-[10px] font-extrabold transition-all ${
+                      !isLive ? 'bg-white text-slate-950 shadow-sm' : 'text-white/75 hover:text-white'
+                    }">
+              Videos
+            </button>
+            <button onclick="setVideoMode('vertical')"
+                    class="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold transition-all ${
+                      isLive ? 'bg-white text-slate-950 shadow-sm' : 'text-white/75 hover:text-white'
+                    }">
+              <span class="w-1.5 h-1.5 rounded-full ${isLive ? 'bg-rose-500 animate-pulse' : 'bg-white/50'}"></span>
+              <span>LIVE</span>
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 border border-slate-200/90 shrink-0">
+          <button onclick="setVideoMode('horizontal')"
+                  class="px-2.5 py-1 rounded-full text-[10px] font-extrabold transition-all ${
+                    !isLive ? 'bg-[#0F4C81] text-white shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                  }">
+            Videos
+          </button>
+          <button onclick="setVideoMode('vertical')"
+                  class="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold transition-all ${
+                    isLive ? 'bg-[#0F4C81] text-white shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                  }">
+            <span class="w-1.5 h-1.5 rounded-full ${isLive ? 'bg-rose-400 animate-pulse' : 'bg-rose-500'}"></span>
+            <span>LIVE</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderVideoTab(container) {
+      const filters = [
+        { id: 'all', label: 'For You' },
+        { id: 'ir', label: 'Corporate IR' },
+        { id: 'creator', label: 'Creators' },
+        { id: 'following', label: 'Following' },
+        { id: 'popular', label: 'Trending' }
+      ];
+
+      if (state.videoMode === 'vertical') {
+        const list = getFilteredVideos(VERTICAL_VIDEOS);
+        const slidesHTML = list.length === 0
+          ? `<div class="h-full flex flex-col items-center justify-center text-white/75 p-6 text-center gap-3 bg-slate-950">
+               <i data-lucide="video-off" class="w-10 h-10 text-white/40"></i>
+               <p class="text-xs font-bold">No matching streams found</p>
+               <button onclick="setVideoFilter('all')" class="px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-extrabold">Show All</button>
+             </div>`
+          : list.map((v) => {
+              const asset = ASSETS[v.assetId];
+              const isUp = asset.change >= 0;
+              return `
+                <section class="snap-slide relative w-full h-full shrink-0 bg-gradient-to-b ${v.bgGradient} overflow-hidden flex flex-col justify-between">
+                  <!-- Animated background visual -->
+                  <div class="absolute inset-0 live-bg-motion pointer-events-none">
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_28%,rgba(255,255,255,0.16),transparent_52%)]"></div>
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_65%,rgba(56,189,248,0.16),transparent_55%)]"></div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/85"></div>
+                  </div>
+
+                  <!-- Center LIVE / Short stage (tap to enter LIVE room) -->
+                  <div onclick="${v.isLive ? `openLiveRoom('${v.id}')` : `showToast('Playing short video (Demo)', 'play', 'dark')`}"
+                       class="relative z-10 flex-1 flex flex-col items-center justify-center px-8 pt-16 pb-4 text-center cursor-pointer">
+                    ${v.isLive ? `
+                      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600/90 text-white text-[10px] font-extrabold shadow-lg mb-3">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                        <span>LIVE • ${v.viewers}</span>
+                      </div>
+                    ` : `
+                      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[10px] font-bold mb-3">
+                        <i data-lucide="play" class="w-3 h-3 fill-current"></i>
+                        <span>Short Video • ${v.viewers}</span>
+                      </div>
+                    `}
+
+                    <!-- Creator avatar & audio ring -->
+                    <div class="relative ${v.isLive ? 'live-ring' : ''} mb-4">
+                      <div class="w-20 h-20 rounded-full ${v.avatarBg} border-2 border-white/80 shadow-2xl flex items-center justify-center text-2xl font-extrabold">
+                        ${v.avatarText}
+                      </div>
+                    </div>
+
+                    <div class="text-[11px] font-bold text-sky-200 tracking-wide mb-1">${v.presenterLabel}</div>
+                    <div class="text-sm font-extrabold text-white/95 leading-snug max-w-[240px] drop-shadow">${v.slideSubtitle}</div>
+
+                    ${v.isLive ? `
+                      <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white text-[11px] font-extrabold shadow-lg transition-colors">
+                        <div class="flex items-end gap-0.5 h-3">
+                          <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full"></span>
+                          <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full" style="animation-delay:0.2s"></span>
+                          <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full" style="animation-delay:0.4s"></span>
+                        </div>
+                        <span>Tap to Watch LIVE (Join Chat)</span>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <!-- Right vertical action bar (TikTok-style + Company Info, Chart, Trade) -->
+                  <div class="absolute right-2.5 bottom-4 z-20 flex flex-col items-center gap-2.5">
+                    <!-- Company / Creator icon (tap to open official website) -->
+                    <button onclick="openCompanyHP('${v.assetId}')" title="Open Official Website"
+                            class="relative flex flex-col items-center group">
+                      <div class="w-11 h-11 rounded-full ${v.avatarBg} border-2 border-white shadow-lg flex items-center justify-center text-xs font-extrabold group-active:scale-95 transition-transform">
+                        ${v.avatarText}
+                      </div>
+                      <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white text-[#0F4C81] shadow flex items-center justify-center">
+                        <i data-lucide="external-link" class="w-2.5 h-2.5"></i>
+                      </span>
+                      <span class="text-[9px] font-bold text-white/90 mt-1 drop-shadow">Website</span>
+                    </button>
+
+                    <!-- Standalone Follow button -->
+                    <button onclick="toggleFollow('${v.id}')" class="flex flex-col items-center">
+                      <div class="w-9 h-9 rounded-full ${v.following ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'} shadow-lg flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="${v.following ? 'check' : 'plus'}" class="w-4 h-4 stroke-[3]"></i>
+                      </div>
+                      <span class="text-[9px] font-bold text-white mt-0.5 drop-shadow">${v.following ? 'Joined' : 'Follow'}</span>
+                    </button>
+
+                    <!-- Like -->
+                    <button onclick="toggleLike('${v.id}')" class="flex flex-col items-center">
+                      <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/15 flex items-center justify-center active:scale-90 transition-transform ${v.liked ? 'text-sky-400' : 'text-white'}">
+                        <i data-lucide="thumbs-up" class="w-4 h-4 ${v.liked ? 'fill-current' : ''}"></i>
+                      </div>
+                      <span class="text-[9px] font-num font-bold text-white mt-0.5 drop-shadow">${v.likes.toLocaleString()}</span>
+                    </button>
+
+                    <!-- Comments (Watch room for LIVE / Bottom sheet for shorts) -->
+                    <button onclick="${v.isLive ? `openLiveRoom('${v.id}')` : `openCommentsModal('${v.id}')`}" class="flex flex-col items-center">
+                      <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-white flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                      </div>
+                      <span class="text-[9px] font-num font-bold text-white mt-0.5 drop-shadow">${v.comments.length}</span>
+                    </button>
+
+                    <!-- Company Info -->
+                    <button onclick="openCompanyInfoModal('${v.assetId}')" class="flex flex-col items-center">
+                      <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-white flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>
+                      </div>
+                      <span class="text-[9px] font-bold text-white mt-0.5 drop-shadow">Company</span>
+                    </button>
+
+                    <!-- Chart -->
+                    <button onclick="openChartModal('${v.assetId}')" class="flex flex-col items-center">
+                      <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-sky-300 flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="line-chart" class="w-4 h-4"></i>
+                      </div>
+                      <span class="text-[9px] font-bold text-white mt-0.5 drop-shadow">Chart</span>
+                    </button>
+
+                    <!-- 1-Click Trade -->
+                    <button onclick="openTradeModal('${v.assetId}', 'buy')" class="flex flex-col items-center">
+                      <div class="w-10 h-10 rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="zap" class="w-5 h-5 fill-current"></i>
+                      </div>
+                      <span class="text-[9px] font-extrabold text-emerald-300 mt-0.5 drop-shadow">Trade</span>
+                    </button>
+
+                    <!-- Share -->
+                    <button onclick="shareStream('${v.id}')" class="flex flex-col items-center">
+                      <div class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-white flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                      </div>
+                      <span class="text-[9px] font-bold text-white/90 mt-0.5 drop-shadow">Share</span>
+                    </button>
+                  </div>
+
+                  <!-- Bottom-left overlay (compact ticker pill, creator + inline follow, title) -->
+                  <div class="relative z-10 px-3.5 pb-4 pr-16 space-y-2 pointer-events-auto">
+                    <button onclick="openChartModal('${v.assetId}')"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white">
+                      <span class="text-[10px] font-extrabold">${asset.shortName}</span>
+                      <span class="text-[11px] font-num font-extrabold">${formatUSD(asset.price)}</span>
+                      <span class="text-[10px] font-num font-extrabold ${isUp ? 'text-emerald-400' : 'text-rose-400'}">${formatChange(asset.change)}</span>
+                    </button>
+
+                    <div class="flex items-center flex-wrap gap-1.5">
+                      <span class="text-[13px] font-extrabold text-white drop-shadow">${v.creator}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-sky-500/30 border border-sky-300/40 text-[9px] font-bold text-sky-100">${v.badge}</span>
+                      <button onclick="toggleFollow('${v.id}')"
+                              class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition-colors ${
+                                v.following
+                                  ? 'bg-white/20 text-white border border-white/30'
+                                  : 'bg-white text-slate-900'
+                              }">
+                        ${v.following ? 'Following' : 'Follow'}
+                      </button>
+                    </div>
+
+                    <p class="text-xs text-white/90 leading-snug line-clamp-2 drop-shadow">${v.title}</p>
+                  </div>
+                </section>
+              `;
+            }).join('');
+
+        container.innerHTML = `
+          <div class="relative flex-1 min-h-0 bg-slate-950 overflow-hidden">
+            <!-- Top transparent overlay tab bar (TikTok-style) -->
+            <div class="absolute inset-x-0 top-0 z-30 pt-2.5 pb-4 px-2.5 bg-gradient-to-b from-black/75 via-black/35 to-transparent flex items-center gap-2">
+              ${renderModeSegment(true)}
+              <div class="flex-1 min-w-0 flex items-center gap-3 overflow-x-auto no-scrollbar px-1">
+                ${filters.map(f => {
+                  const active = state.videoFilter === f.id;
+                  return `
+                    <button onclick="setVideoFilter('${f.id}')"
+                            class="relative shrink-0 py-1 text-xs transition-colors ${
+                              active ? 'font-extrabold text-white' : 'font-semibold text-white/70 hover:text-white'
+                            }">
+                      <span>${f.label}</span>
+                      ${active ? '<span class="absolute left-1/2 -translate-x-1/2 -bottom-0.5 w-5 h-0.5 rounded-full bg-white"></span>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <button onclick="showToast('Search tickers, creators, or IR keywords (Demo)', 'search', 'dark')"
+                      class="w-7 h-7 rounded-full bg-black/30 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Vertical swipe snap feed -->
+            <div id="vertical-snap-feed" class="snap-container h-full w-full overflow-y-scroll no-scrollbar">
+              ${slidesHTML}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Landscape Videos (YouTube-style: minimal edge-to-edge gaps + 2-column grid)
+      const hList = getFilteredVideos(HORIZONTAL_VIDEOS);
+      const featured = hList.find(v => v.featured) || hList[0] || null;
+      const gridItems = featured ? hList.filter(v => v.id !== featured.id) : [];
+
+      container.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-white overflow-hidden">
+          <!-- Top header (retracts smoothly on scroll down) -->
+          <div id="horizontal-top-header" class="chrome-header shrink-0 bg-white border-b border-slate-200 overflow-hidden">
+            <div class="px-3 pt-2 pb-1.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                ${renderModeSegment(false)}
+                <button onclick="showToast('Search videos & earnings briefings (Demo)', 'search', 'brand')"
+                        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                ${filters.map(f => `
+                  <button onclick="setVideoFilter('${f.id}')"
+                          class="shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                            state.videoFilter === f.id
+                              ? 'bg-[#0F4C81] text-white'
+                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          }">
+                    ${f.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Landscape video list (YouTube-style minimal spacing) -->
+          <div id="horizontal-video-scroll" class="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-slate-100 space-y-1">
+            ${!featured ? `
+              <div class="bg-white p-6 text-center space-y-2">
+                <p class="text-xs font-bold text-slate-500">No matching videos found</p>
+                <button onclick="setVideoFilter('all')" class="px-4 py-1.5 rounded-full bg-[#0F4C81] text-white text-xs font-bold">Show All</button>
+              </div>
+            ` : `
+              <!-- Featured full-width video -->
+              <article onclick="openHorizontalWatch('${featured.id}')"
+                       class="bg-white active:opacity-95 transition-opacity cursor-pointer">
+                <div class="relative aspect-video bg-gradient-to-br ${featured.thumbGradient} p-2.5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    ${featured.isLive ? `
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>LIVE
+                      </span>
+                    ` : `
+                      <span class="px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-num font-bold">${featured.duration}</span>
+                    `}
+                    <span class="px-2 py-0.5 rounded bg-black/50 backdrop-blur-sm text-white text-[10px] font-bold">${ASSETS[featured.assetId].shortName} ${formatChange(ASSETS[featured.assetId].change)}</span>
+                  </div>
+                  <div class="text-center">
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[11px] font-extrabold">${featured.thumbTag}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] text-white/85 font-semibold">
+                    <span>${featured.views}</span>
+                    ${featured.isLive ? `
+                      <div class="flex items-end gap-0.5 h-3">
+                        <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full"></span>
+                        <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full" style="animation-delay:0.2s"></span>
+                        <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full" style="animation-delay:0.4s"></span>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+                <div class="px-2.5 py-2 flex items-start gap-2">
+                  <div class="w-8 h-8 rounded-full ${featured.avatarBg} font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                    ${featured.avatarText}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug line-clamp-2">${featured.title}</h3>
+                    <div class="text-[10px] text-slate-500 mt-0.5">${featured.creator} • ${featured.views}</div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- 2-column visual grid (minimal gutters) -->
+              <section class="bg-white pt-1.5 pb-2">
+                <div class="flex items-center justify-between px-2.5 pb-1.5">
+                  <h2 class="text-xs font-extrabold text-slate-900">Recommended Videos & LIVE</h2>
+                </div>
+                <div class="grid grid-cols-2 gap-1 px-0.5">
+                  ${gridItems.map(item => {
+                    const asset = ASSETS[item.assetId];
+                    const isUp = asset.change >= 0;
+                    return `
+                      <article onclick="openHorizontalWatch('${item.id}')"
+                               class="bg-white border border-slate-100 rounded-md overflow-hidden active:opacity-90 transition-opacity cursor-pointer flex flex-col">
+                        <div class="relative aspect-video bg-gradient-to-br ${item.thumbGradient} p-1.5 flex flex-col justify-between">
+                          <div class="flex items-center justify-between">
+                            ${item.isLive ? `
+                              <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold">
+                                <span class="w-1 h-1 rounded-full bg-white animate-pulse"></span>LIVE
+                              </span>
+                            ` : `
+                              <span class="px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-num font-bold">${item.duration}</span>
+                            `}
+                            <span class="text-[9px] font-num font-extrabold px-1 py-0.5 rounded bg-black/55 ${isUp ? 'text-emerald-300' : 'text-rose-300'}">${formatChange(asset.change)}</span>
+                          </div>
+                          <div class="text-[10px] font-extrabold text-white/95 line-clamp-1 drop-shadow">${item.thumbTag}</div>
+                        </div>
+                        <div class="px-1.5 py-1.5 flex-1 flex flex-col justify-between gap-1">
+                          <h3 class="text-[11px] font-extrabold text-slate-900 leading-tight line-clamp-2">${item.title}</h3>
+                          <div class="flex items-center gap-1">
+                            <div class="w-4 h-4 rounded-full ${item.avatarBg} text-[8px] font-extrabold flex items-center justify-center shrink-0">${item.avatarText}</div>
+                            <span class="text-[10px] text-slate-500 truncate">${item.creator}</span>
+                          </div>
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+            `}
+          </div>
+        </div>
+      `;
+
+      // Scroll-linked chrome hide/show
+      const scrollEl = document.getElementById('horizontal-video-scroll');
+      if (scrollEl) {
+        let lastScrollTop = 0;
+        let isHidden = false;
+        scrollEl.addEventListener('scroll', () => {
+          const currentTop = scrollEl.scrollTop;
+          if (currentTop <= 12) {
+            if (isHidden) {
+              isHidden = false;
+              setVideoScrollChromeHidden(false);
+            }
+          } else if (currentTop > lastScrollTop + 6 && currentTop > 20) {
+            if (!isHidden) {
+              isHidden = true;
+              setVideoScrollChromeHidden(true);
+            }
+          } else if (currentTop < lastScrollTop - 6) {
+            if (isHidden) {
+              isHidden = false;
+              setVideoScrollChromeHidden(false);
+            }
+          }
+          lastScrollTop = Math.max(0, currentTop);
+        }, { passive: true });
+      }
+    }
+
+    // =========================================================================
+    // 6. LIVE Watch Room / Landscape Watch Screen / Like, Follow, Comments
+    // =========================================================================
+    function openLiveRoom(id) {
+      setVideoScrollChromeHidden(false);
+      state.activeLiveRoomId = id;
+      state.watchingHorizontalId = null;
+      updateStatusBarTheme();
+      renderLiveRoom();
+    }
+
+    function closeLiveRoom() {
+      state.activeLiveRoomId = null;
+      const el = document.getElementById('watch-overlay');
+      if (el) el.classList.add('hidden');
+      updateStatusBarTheme();
+      renderApp();
+    }
+
+    function renderLiveRoom() {
+      const v = VERTICAL_VIDEOS.find(x => x.id === state.activeLiveRoomId);
+      const overlay = document.getElementById('watch-overlay');
+      if (!v || !overlay) return;
+
+      const asset = ASSETS[v.assetId];
+      const isUp = asset.change >= 0;
+
+      overlay.classList.remove('hidden');
+      overlay.innerHTML = `
+        <div class="relative flex-1 min-h-0 bg-gradient-to-b ${v.bgGradient} text-white flex flex-col justify-between overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/85 pointer-events-none"></div>
+
+          <!-- Top header (creator info + website link + follow + close) -->
+          <div class="relative z-20 p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0 bg-black/45 backdrop-blur-md border border-white/15 rounded-full pl-1.5 pr-2.5 py-1">
+              <button onclick="openCompanyHP('${v.assetId}')" class="relative shrink-0">
+                <div class="w-8 h-8 rounded-full ${v.avatarBg} text-[11px] font-extrabold flex items-center justify-center border border-white/70">${v.avatarText}</div>
+              </button>
+              <div class="min-w-0 leading-tight">
+                <div class="text-[11px] font-extrabold truncate">${v.creator}</div>
+                <div class="text-[9px] text-rose-300 font-bold">● ${v.viewers}</div>
+              </div>
+              <button onclick="toggleFollow('${v.id}')"
+                      class="ml-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 ${
+                        v.following ? 'bg-white/20 text-white' : 'bg-rose-500 text-white'
+                      }">
+                ${v.following ? 'Joined' : 'Follow'}
+              </button>
+            </div>
+            <button onclick="closeLiveRoom()"
+                    class="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Center LIVE visual -->
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 text-center pointer-events-none">
+            <div class="relative live-ring mb-3">
+              <div class="w-16 h-16 rounded-full ${v.avatarBg} border-2 border-white/80 flex items-center justify-center text-xl font-extrabold shadow-xl">
+                ${v.avatarText}
+              </div>
+            </div>
+            <div class="text-xs font-extrabold text-white/95 drop-shadow max-w-[240px]">${v.slideSubtitle}</div>
+            <button onclick="openChartModal('${v.assetId}')"
+                    class="pointer-events-auto mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-xs">
+              <span class="font-extrabold">${asset.shortName}</span>
+              <span class="font-num font-extrabold">${formatUSD(asset.price)}</span>
+              <span class="font-num font-extrabold ${isUp ? 'text-emerald-400' : 'text-rose-400'}">${formatChange(asset.change)}</span>
+            </button>
+          </div>
+
+          <!-- Right vertical actions -->
+          <div class="absolute right-2.5 bottom-20 z-20 flex flex-col items-center gap-2.5">
+            <button onclick="toggleLike('${v.id}')" class="flex flex-col items-center">
+              <div class="w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center ${v.liked ? 'text-sky-400' : 'text-white'}">
+                <i data-lucide="thumbs-up" class="w-4 h-4 ${v.liked ? 'fill-current' : ''}"></i>
+              </div>
+              <span class="text-[9px] font-num font-bold mt-0.5">${v.likes.toLocaleString()}</span>
+            </button>
+            <button onclick="openCompanyInfoModal('${v.assetId}')" class="flex flex-col items-center">
+              <div class="w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white flex items-center justify-center">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[9px] font-bold mt-0.5">Company</span>
+            </button>
+            <button onclick="openChartModal('${v.assetId}')" class="flex flex-col items-center">
+              <div class="w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-sky-300 flex items-center justify-center">
+                <i data-lucide="line-chart" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[9px] font-bold mt-0.5">Chart</span>
+            </button>
+            <button onclick="openTradeModal('${v.assetId}', 'buy')" class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-emerald-500 text-white shadow-lg flex items-center justify-center">
+                <i data-lucide="zap" class="w-5 h-5 fill-current"></i>
+              </div>
+              <span class="text-[9px] font-extrabold text-emerald-300 mt-0.5">Trade</span>
+            </button>
+            <button onclick="shareStream('${v.id}')" class="flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white flex items-center justify-center">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              </div>
+              <span class="text-[9px] font-bold mt-0.5">Share</span>
+            </button>
+          </div>
+
+          <!-- Real-time live chat + bottom input bar -->
+          <div class="relative z-20 px-3 pb-3 space-y-2">
+            <div id="live-room-comments" class="max-h-36 overflow-y-auto no-scrollbar pr-14 space-y-1.5">
+              ${v.comments.map(c => `
+                <div class="inline-block max-w-full bg-black/45 backdrop-blur-md border border-white/10 rounded-2xl px-2.5 py-1.5 text-[11px] leading-snug">
+                  <span class="font-extrabold text-sky-300 mr-1">${c.user}</span>
+                  ${c.badge ? `<span class="px-1 py-0.2 rounded bg-white/20 text-[9px] font-bold mr-1">${c.badge}</span>` : ''}
+                  <span class="text-white/95">${c.text}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <form onsubmit="submitLiveComment(event, '${v.id}')" class="flex items-center gap-2">
+              <input id="live-comment-input" type="text" placeholder="Send a live chat message..."
+                     class="flex-1 bg-black/50 backdrop-blur-md border border-white/25 rounded-full px-3.5 py-2 text-xs text-white placeholder-white/60 focus:outline-none focus:border-white" />
+              <button type="submit"
+                      class="w-9 h-9 rounded-full bg-[#0F4C81] hover:bg-sky-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+      refreshIcons();
+      const listEl = document.getElementById('live-room-comments');
+      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function submitLiveComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById('live-comment-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const v = VERTICAL_VIDEOS.find(x => x.id === id);
+      if (!v) return;
+      v.comments.push({ user: 'You', text, badge: 'Watching' });
+      renderLiveRoom();
+    }
+
+    function openHorizontalWatch(id) {
+      setVideoScrollChromeHidden(false);
+      state.watchingHorizontalId = id;
+      state.activeLiveRoomId = null;
+      updateStatusBarTheme();
+      renderHorizontalWatch();
+    }
+
+    function closeHorizontalWatch() {
+      state.watchingHorizontalId = null;
+      const el = document.getElementById('watch-overlay');
+      if (el) el.classList.add('hidden');
+      updateStatusBarTheme();
+      renderApp();
+    }
+
+    function renderHorizontalWatch() {
+      const h = HORIZONTAL_VIDEOS.find(x => x.id === state.watchingHorizontalId);
+      const overlay = document.getElementById('watch-overlay');
+      if (!h || !overlay) return;
+
+      const asset = ASSETS[h.assetId];
+      const isUp = asset.change >= 0;
+
+      overlay.classList.remove('hidden');
+      overlay.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-white overflow-hidden">
+          <!-- Landscape video player area -->
+          <div class="relative shrink-0 aspect-video bg-gradient-to-br ${h.thumbGradient} p-3 flex flex-col justify-between text-white">
+            <div class="flex items-center justify-between">
+              <button onclick="closeHorizontalWatch()"
+                      class="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md flex items-center justify-center text-white">
+                <i data-lucide="chevron-down" class="w-5 h-5"></i>
+              </button>
+              <span class="px-2.5 py-0.5 rounded-full bg-black/50 text-[10px] font-bold">
+                ${h.isLive ? '● LIVE NOW' : h.duration}
+              </span>
+            </div>
+            <div class="text-center">
+              <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-extrabold">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                <span>${h.thumbTag}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-white/85">
+              <span>${h.views}</span>
+              <span class="font-num font-bold">${asset.shortName} ${formatUSD(asset.price)} (${formatChange(asset.change)})</span>
+            </div>
+          </div>
+
+          <!-- Video details, actions & comments -->
+          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3.5 space-y-3.5">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900 leading-snug">${h.title}</h2>
+              <div class="text-[11px] text-slate-500 mt-1">${h.views}</div>
+            </div>
+
+            <!-- Creator row (tap avatar for official website + follow button) -->
+            <div class="flex items-center justify-between gap-2 py-2 border-y border-slate-100">
+              <button onclick="openCompanyHP('${h.assetId}')" class="flex items-center gap-2.5 min-w-0 text-left">
+                <div class="relative w-10 h-10 rounded-full ${h.avatarBg} font-extrabold text-xs flex items-center justify-center shrink-0">
+                  ${h.avatarText}
+                  <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-white border border-slate-200 text-[#0F4C81] flex items-center justify-center">
+                    <i data-lucide="external-link" class="w-2.5 h-2.5"></i>
+                  </span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-slate-900 truncate">${h.creator}</div>
+                  <div class="text-[10px] font-bold text-[#0F4C81]">${h.badge} • Tap for Website</div>
+                </div>
+              </button>
+              <button onclick="toggleFollow('${h.id}')"
+                      class="px-3.5 py-1.5 rounded-full text-xs font-extrabold shrink-0 ${
+                        h.following ? 'bg-slate-100 text-slate-700' : 'bg-[#0F4C81] text-white'
+                      }">
+                ${h.following ? 'Following' : 'Follow'}
+              </button>
+            </div>
+
+            <!-- Action buttons row -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button onclick="toggleLike('${h.id}')"
+                      class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border ${
+                        h.liked ? 'bg-blue-50 border-[#0F4C81] text-[#0F4C81]' : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }">
+                <i data-lucide="thumbs-up" class="w-3.5 h-3.5 ${h.liked ? 'fill-current' : ''}"></i>
+                <span class="font-num">${h.likes.toLocaleString()}</span>
+              </button>
+              <button onclick="openCompanyInfoModal('${h.assetId}')"
+                      class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+                <i data-lucide="building-2" class="w-3.5 h-3.5 text-[#0F4C81]"></i>Company Info
+              </button>
+              <button onclick="openChartModal('${h.assetId}')"
+                      class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-50 border border-blue-100 text-[#0F4C81]">
+                <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>Chart
+              </button>
+              <button onclick="openTradeModal('${h.assetId}', 'buy')"
+                      class="shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-xs">
+                <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i>Trade
+              </button>
+              <button onclick="shareStream('${h.id}')"
+                      class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>Share
+              </button>
+            </div>
+
+            <!-- Related asset card -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold text-[#0F4C81]">${asset.categoryLabel}</div>
+                <div class="text-xs font-extrabold text-slate-900 truncate">${asset.name}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-num font-extrabold text-slate-900">${formatUSD(asset.price)}</div>
+                <div class="text-[10px] font-num font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}">${formatChange(asset.change)}</div>
+              </div>
+            </div>
+
+            <!-- Comments list -->
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-slate-800">Comments (${h.comments.length})</div>
+              <div class="space-y-2">
+                ${h.comments.map(c => `
+                  <div class="bg-slate-50 rounded-xl p-2.5 text-xs space-y-0.5">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-extrabold text-slate-800">${c.user}</span>
+                      ${c.badge ? `<span class="px-1.5 py-0.2 rounded bg-blue-50 text-[#0F4C81] text-[9px] font-bold">${c.badge}</span>` : ''}
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">${c.text}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom comment input bar -->
+          <form onsubmit="submitHorizontalComment(event, '${h.id}')"
+                class="shrink-0 p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+            <input id="h-comment-input" type="text" placeholder="Add a comment..."
+                   class="flex-1 bg-slate-100 rounded-full px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0F4C81]" />
+            <button type="submit"
+                    class="w-8 h-8 rounded-full bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </form>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function submitHorizontalComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById('h-comment-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const h = HORIZONTAL_VIDEOS.find(x => x.id === id);
+      if (!h) return;
+      h.comments.unshift({ user: 'You', text, badge: 'Follower' });
+      renderHorizontalWatch();
+    }
+
+    function toggleLike(id) {
+      const s = findStreamById(id);
+      if (!s) return;
+      s.liked = !s.liked;
+      s.likes += s.liked ? 1 : -1;
+      if (state.activeLiveRoomId === id) {
+        renderLiveRoom();
+      } else if (state.watchingHorizontalId === id) {
+        renderHorizontalWatch();
+      } else {
+        renderApp();
+      }
+    }
+
+    function toggleFollow(id) {
+      const s = findStreamById(id);
+      if (!s) return;
+      s.following = !s.following;
+      showToast(
+        s.following ? `Following ${s.creator}` : `Unfollowed ${s.creator}`,
+        s.following ? 'user-check' : 'user-minus',
+        s.following ? 'success' : 'dark'
+      );
+      if (state.activeLiveRoomId === id) {
+        renderLiveRoom();
+      } else if (state.watchingHorizontalId === id) {
+        renderHorizontalWatch();
+      } else {
+        renderApp();
+      }
+    }
+
+    function shareStream(id) {
+      const s = findStreamById(id);
+      showToast(`Copied share link for ${s ? s.creator : 'stream'}`, 'share-2', 'brand');
+    }
+
+    function openCommentsModal(id) {
+      const s = findStreamById(id);
+      if (!s) return;
+      openModalSheet(`
+        <div class="flex flex-col max-h-[75vh]">
+          <div class="shrink-0 p-3.5 border-b border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-900">Comments (${s.comments.length})</span>
+              <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-2.5">
+            ${s.comments.map(c => `
+              <div class="bg-slate-50 rounded-xl p-2.5 text-xs space-y-0.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-extrabold text-slate-800">${c.user}</span>
+                  ${c.badge ? `<span class="px-1.5 py-0.2 rounded bg-blue-50 text-[#0F4C81] text-[9px] font-bold">${c.badge}</span>` : ''}
+                </div>
+                <p class="text-slate-700">${c.text}</p>
+              </div>
+            `).join('')}
+          </div>
+          <form onsubmit="submitModalComment(event, '${s.id}')" class="shrink-0 p-3 border-t border-slate-100 flex items-center gap-2 bg-white">
+            <input id="modal-comment-input" type="text" placeholder="Write a comment..."
+                   class="flex-1 bg-slate-100 rounded-full px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#0F4C81]" />
+            <button type="submit" class="w-8 h-8 rounded-full bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitModalComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById('modal-comment-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const s = findStreamById(id);
+      if (!s) return;
+      s.comments.unshift({ user: 'You', text, badge: 'Follower' });
+      openCommentsModal(id);
+      renderApp();
+    }
+
+    // =========================================================================
+    // 7. TAB 2: Media Tab (Financial News Layout + Related Assets & Creators)
+    // =========================================================================
+    function setMediaTab(tab) {
+      state.mediaTab = tab;
+      renderApp();
+    }
+
+    function renderMediaTab(container) {
+      const tabs = [
+        { id: 'all', label: 'All' },
+        { id: 'news', label: 'Breaking' },
+        { id: 'ir', label: 'Corporate IR' },
+        { id: 'rwa', label: 'RWA' },
+        { id: 'edu', label: 'Education' }
+      ];
+      const activeTabObj = tabs.find(t => t.id === state.mediaTab) || tabs[0];
+      const articles = state.mediaTab === 'all'
+        ? MEDIA_ARTICLES
+        : MEDIA_ARTICLES.filter(a => a.category === state.mediaTab);
+
+      const lead = articles[0] || null;
+      const rest = articles.slice(1);
+
+      container.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-white overflow-hidden">
+          <!-- Financial news top header -->
+          <div class="shrink-0 bg-white border-b border-slate-200">
+            <div class="px-3.5 pt-2 pb-1.5 flex items-center justify-between">
+              <button onclick="showToast('Open media categories menu (Demo)', 'menu', 'brand')"
+                      class="w-8 h-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-700 shadow-2xs">
+                <i data-lucide="menu" class="w-4 h-4"></i>
+              </button>
+              <div class="text-center leading-tight">
+                <div class="text-xs font-extrabold text-slate-900">${activeTabObj.label}</div>
+                <div class="text-[9px] font-semibold text-slate-400">Markets & IR Top ▾</div>
+              </div>
+              <button onclick="showToast('Search articles & ticker news (Demo)', 'search', 'brand')"
+                      class="w-8 h-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-700 shadow-2xs">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Horizontal category pill bar -->
+            <div class="px-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${tabs.map(t => `
+                <button onclick="setMediaTab('${t.id}')"
+                        class="shrink-0 px-3.5 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                          state.mediaTab === t.id
+                            ? 'bg-[#0F4C81] text-white'
+                            : 'text-slate-600 hover:bg-slate-100'
+                        }">
+                  ${t.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Market index ticker bar -->
+            <div class="px-3.5 py-1.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-700">Nikkei 225</span>
+              <div class="flex items-center gap-2 font-num">
+                <span class="font-extrabold text-slate-900">40,842.65</span>
+                <span class="font-bold text-rose-600">+312.40</span>
+                <span class="text-[10px] text-slate-400">Real-time</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Article feed -->
+          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar divide-y divide-slate-200/80">
+            ${!lead ? `
+              <div class="p-8 text-center text-xs text-slate-500">No articles in this category</div>
+            ` : `
+              <!-- Top lead article -->
+              <article onclick="openArticleModal('${lead.id}')" class="p-3.5 space-y-2.5 cursor-pointer active:bg-slate-50">
+                <div class="relative aspect-[16/9] rounded-xl bg-gradient-to-br ${lead.thumbGradient} p-3 flex flex-col justify-between text-white overflow-hidden shadow-xs">
+                  <span class="w-fit px-2 py-0.5 rounded bg-white/20 backdrop-blur-sm text-[10px] font-extrabold">${lead.thumbBadge}</span>
+                  <div class="text-lg font-num font-extrabold tracking-tight drop-shadow">${lead.thumbLabel}</div>
+                </div>
+                <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug">${lead.title}</h2>
+                <div class="flex items-center gap-2 text-[10px]">
+                  <span class="text-slate-400">${lead.time}</span>
+                  <span class="text-[#0F4C81] font-bold">${lead.tag}</span>
+                </div>
+              </article>
+
+              <!-- Subsequent articles: text left + thumbnail right -->
+              ${rest.map(art => `
+                <article onclick="openArticleModal('${art.id}')"
+                         class="p-3.5 flex items-start justify-between gap-3 cursor-pointer active:bg-slate-50">
+                  <div class="flex-1 min-w-0 space-y-1.5">
+                    <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug line-clamp-3">${art.title}</h3>
+                    <div class="flex items-center gap-2 text-[10px]">
+                      <span class="text-slate-400">${art.time}</span>
+                      <span class="text-[#0F4C81] font-bold truncate">${art.tag}</span>
+                    </div>
+                  </div>
+                  <div class="w-24 h-16 rounded-lg bg-gradient-to-br ${art.thumbGradient} p-1.5 flex flex-col justify-between text-white shrink-0 shadow-2xs">
+                    <span class="text-[8px] font-bold bg-black/35 px-1 py-0.5 rounded w-fit">${art.thumbBadge}</span>
+                    <span class="text-[9px] font-num font-extrabold leading-none truncate">${art.thumbLabel}</span>
+                  </div>
+                </article>
+              `).join('')}
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function openArticleModal(articleId) {
+      const art = MEDIA_ARTICLES.find(a => a.id === articleId);
+      if (!art) return;
+      const asset = ASSETS[art.assetId];
+      const isUp = asset.change >= 0;
+      const relatedStreams = getRelatedStreamsByAsset(art.assetId);
+
+      openModalSheet(`
+        <div class="flex flex-col max-h-[85vh]">
+          <div class="shrink-0 p-3.5 border-b border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded bg-blue-50 text-[#0F4C81] text-[10px] font-extrabold">${art.categoryLabel} • ${art.time}</span>
+              <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+            <div class="aspect-[16/9] rounded-xl bg-gradient-to-br ${art.thumbGradient} p-3 flex flex-col justify-between text-white">
+              <span class="w-fit px-2 py-0.5 rounded bg-white/20 text-[10px] font-extrabold">${art.thumbBadge}</span>
+              <div class="text-lg font-num font-extrabold">${art.thumbLabel}</div>
+            </div>
+
+            <h2 class="text-base font-extrabold text-slate-900 leading-snug">${art.title}</h2>
+
+            <div class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+              <p class="font-bold text-slate-800">${art.summary}</p>
+              ${art.body.map(p => `<p>${p}</p>`).join('')}
+            </div>
+
+            <!-- Related asset card -->
+            <section class="pt-3 border-t border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold text-slate-800">Related Asset</div>
+              <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-[#0F4C81]">${asset.categoryLabel}</div>
+                    <div class="text-xs font-extrabold text-slate-900 truncate">${asset.name}</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-sm font-num font-extrabold text-slate-900">${formatUSD(asset.price)}</div>
+                    <div class="text-[10px] font-num font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}">${formatChange(asset.change)}</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="openChartModal('${asset.id}')"
+                          class="py-2 rounded-xl bg-white border border-slate-200 text-[#0F4C81] text-xs font-extrabold">
+                    View Chart
+                  </button>
+                  <button onclick="openTradeModal('${asset.id}', 'buy')"
+                          class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+                    Trade Now
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Creators covering this topic -->
+            <section class="space-y-2 pb-2">
+              <div class="text-xs font-extrabold text-slate-800">Creators Covering This Topic (Watch LIVE / Video)</div>
+              <div class="space-y-2">
+                ${relatedStreams.map(rs => `
+                  <button onclick="jumpToCreatorStream('${rs.type}', '${rs.item.id}')"
+                          class="w-full bg-white border border-slate-200/90 hover:border-[#0F4C81] rounded-2xl p-2.5 flex items-center justify-between gap-2.5 text-left transition-colors">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="relative w-10 h-10 rounded-full ${rs.item.avatarBg} font-extrabold text-xs flex items-center justify-center shrink-0">
+                        ${rs.item.avatarText}
+                        ${rs.item.isLive ? '<span class="absolute -bottom-0.5 -right-0.5 px-1 rounded bg-rose-600 text-[8px] font-extrabold text-white border border-white">LIVE</span>' : ''}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-900 truncate">${rs.item.creator}</div>
+                        <div class="text-[10px] text-slate-500 truncate">${rs.item.title}</div>
+                      </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 8. TAB 3: Trending Tab (Sector Tabs, Rankings, Related Creators)
+    // =========================================================================
+    function setProductFilter(sector) {
+      state.productFilter = sector;
+      renderApp();
+    }
+
+    function setProductSort(sort) {
+      state.productSort = sort;
+      renderApp();
+    }
+
+    function renderProductsTab(container) {
+      const sectors = [
+        { id: 'all', label: 'All', icon: 'flame' },
+        { id: 'ai', label: 'AI & Tech', icon: 'cpu' },
+        { id: 'ip', label: 'Entertainment IP', icon: 'sparkles' },
+        { id: 'realestate', label: 'Real Estate RWA', icon: 'building-2' },
+        { id: 'energy', label: 'Renewables & Bonds', icon: 'leaf' },
+        { id: 'mobility', label: 'Robotics & Logistics', icon: 'truck' }
+      ];
+
+      let list = Object.values(ASSETS);
+      if (state.productFilter !== 'all') {
+        list = list.filter(a => a.sector === state.productFilter);
+      }
+
+      list = [...list].sort((a, b) => {
+        if (state.productSort === 'change') return b.change - a.change;
+        if (state.productSort === 'yield') return b.yieldNum - a.yieldNum;
+        return b.popularityScore - a.popularityScore;
+      });
+
+      const avgChange = list.length ? (list.reduce((s, a) => s + a.change, 0) / list.length) : 0;
+      const topAsset = list[0];
+      const activeSectorObj = sectors.find(s => s.id === state.productFilter) || sectors[0];
+
+      container.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-slate-50 overflow-hidden">
+          <!-- Sector tabs & sort header -->
+          <div class="shrink-0 bg-white border-b border-slate-200 px-3 pt-2.5 pb-2 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-extrabold text-slate-900">Trending & Sector Rankings</div>
+              <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 text-[10px] font-bold">
+                <button onclick="setProductSort('popular')" class="px-2 py-0.5 rounded-md ${state.productSort === 'popular' ? 'bg-white text-[#0F4C81] shadow-2xs' : 'text-slate-500'}">Popular</button>
+                <button onclick="setProductSort('change')" class="px-2 py-0.5 rounded-md ${state.productSort === 'change' ? 'bg-white text-[#0F4C81] shadow-2xs' : 'text-slate-500'}">Gainers</button>
+                <button onclick="setProductSort('yield')" class="px-2 py-0.5 rounded-md ${state.productSort === 'yield' ? 'bg-white text-[#0F4C81] shadow-2xs' : 'text-slate-500'}">Yield</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${sectors.map(s => `
+                <button onclick="setProductFilter('${s.id}')"
+                        class="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                          state.productFilter === s.id
+                            ? 'bg-[#0F4C81] text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }">
+                  <i data-lucide="${s.icon}" class="w-3 h-3"></i>
+                  <span>${s.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Rankings body -->
+          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3 space-y-3">
+            ${topAsset ? `
+              <!-- Sector summary banner -->
+              <div class="bg-gradient-to-r from-[#0F4C81] to-sky-700 rounded-2xl p-3 text-white flex items-center justify-between gap-2 shadow-sm">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-bold text-sky-200">#1 in ${activeSectorObj.label}</div>
+                  <div class="text-xs font-extrabold truncate mt-0.5">${topAsset.name}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[9px] text-white/75">Sector Avg.</div>
+                  <div class="text-xs font-num font-extrabold ${avgChange >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${formatChange(avgChange)}</div>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Ranking cards -->
+            <div class="space-y-2.5 pb-2">
+              ${list.map((asset, idx) => {
+                const rank = idx + 1;
+                const isUp = asset.change >= 0;
+                const medalStyle = rank === 1
+                  ? 'bg-amber-400 text-amber-950'
+                  : rank === 2
+                  ? 'bg-slate-300 text-slate-800'
+                  : rank === 3
+                  ? 'bg-orange-300 text-orange-950'
+                  : 'bg-slate-100 text-slate-500';
+                const relatedStreams = getRelatedStreamsByAsset(asset.id);
+
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200/90 p-3 space-y-2.5 shadow-xs">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-start gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-full ${medalStyle} font-num font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                          ${rank}
+                        </span>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#0F4C81] text-[9px] font-bold">${asset.sectorLabel}</span>
+                            <span class="text-[10px] text-slate-400">Yield ${asset.yieldText}</span>
+                          </div>
+                          <button onclick="openCompanyInfoModal('${asset.id}')" class="text-left text-xs font-extrabold text-slate-900 hover:text-[#0F4C81] leading-snug mt-0.5">
+                            ${asset.name}
+                          </button>
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-sm font-num font-extrabold text-slate-900">${formatUSD(asset.price)}</div>
+                        <div class="text-[11px] font-num font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}">${formatChange(asset.change)}</div>
+                      </div>
+                    </div>
+
+                    <!-- Popularity score bar -->
+                    <div class="flex items-center gap-2">
+                      <span class="text-[9px] font-bold text-slate-400 shrink-0">Trend Score ${asset.popularityScore}</span>
+                      <div class="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full rounded-full bg-gradient-to-r from-[#0F4C81] to-sky-400" style="width:${asset.popularityScore}%"></div>
+                      </div>
+                    </div>
+
+                    <!-- Chart & Trade buttons -->
+                    <div class="grid grid-cols-2 gap-2">
+                      <button onclick="openChartModal('${asset.id}')"
+                              class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center justify-center gap-1">
+                        <i data-lucide="line-chart" class="w-3.5 h-3.5 text-[#0F4C81]"></i>Chart
+                      </button>
+                      <button onclick="openTradeModal('${asset.id}', 'buy')"
+                              class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-xs">
+                        <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i>Trade
+                      </button>
+                    </div>
+
+                    <!-- Related creator avatars (tap to jump to LIVE/video) -->
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <span class="text-[10px] font-bold text-slate-400 shrink-0">Creators</span>
+                      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        ${relatedStreams.map(rs => `
+                          <button onclick="jumpToCreatorStream('${rs.type}', '${rs.item.id}')"
+                                  class="shrink-0 inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-slate-50 hover:bg-blue-50 border border-slate-200/80 transition-colors">
+                            <span class="relative w-5 h-5 rounded-full ${rs.item.avatarBg} text-[9px] font-extrabold flex items-center justify-center">
+                              ${rs.item.avatarText}
+                              ${rs.item.isLive ? '<span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500 border border-white"></span>' : ''}
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-700 max-w-[84px] truncate">${rs.item.creator}</span>
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. TAB 4: Community Tab (Creator-hosted, Follower-driven / Light Mode)
+    // =========================================================================
+    function getActiveCommunityServer() {
+      return COMMUNITY_SERVERS.find(s => s.id === state.community.serverId) || COMMUNITY_SERVERS[0];
+    }
+
+    function getActiveCommunityChannel(server) {
+      for (const cat of server.categories) {
+        const found = cat.channels.find(c => c.id === state.community.channelId);
+        if (found) return found;
+      }
+      return server.categories[0]?.channels[0] || null;
+    }
+
+    function selectCommunityServer(serverId) {
+      state.community.serverId = serverId;
+      state.community.viewingChat = false;
+      const srv = getActiveCommunityServer();
+      if (srv.categories[0]?.channels[0]) {
+        state.community.channelId = srv.categories[0].channels[0].id;
+      }
+      renderApp();
+    }
+
+    function selectCommunityChannel(channelId) {
+      state.community.channelId = channelId;
+      state.community.viewingChat = true;
+      const srv = getActiveCommunityServer();
+      const ch = getActiveCommunityChannel(srv);
+      if (ch) ch.unread = false;
+      renderApp();
+    }
+
+    function backToCommunityChannels() {
+      state.community.viewingChat = false;
+      renderApp();
+    }
+
+    function toggleCommunityCategory(catName) {
+      const key = `${state.community.serverId}:${catName}`;
+      state.community.collapsedCategories[key] = !state.community.collapsedCategories[key];
+      renderApp();
+    }
+
+    function toggleJoinCommunityServer(serverId) {
+      const srv = COMMUNITY_SERVERS.find(s => s.id === serverId);
+      if (!srv) return;
+      srv.joined = !srv.joined;
+      showToast(
+        srv.joined
+          ? `Followed ${srv.hostCreator} & joined the community`
+          : `Left ${srv.name}`,
+        srv.joined ? 'user-check' : 'log-out',
+        srv.joined ? 'success' : 'dark'
+      );
+      renderApp();
+    }
+
+    function openCreatorOnlyGroupModal() {
+      openModalSheet(`
+        <div class="p-4 space-y-3.5">
+          <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-[#0F4C81] text-[10px] font-extrabold">
+                <i data-lucide="shield-check" class="w-3 h-3"></i>Verified Creators & Official IR Only
+              </span>
+              <h3 class="text-sm font-extrabold text-slate-900 mt-1">Create a Community Group</h3>
+            </div>
+            <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <p class="font-bold text-slate-900">To prevent fraud and spam, group creation is restricted to Verified Creators and Official Corporate IR accounts.</p>
+            <ul class="space-y-1 text-[11px] text-slate-600">
+              <li class="flex items-start gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0F4C81] mt-1.5 shrink-0"></span>
+                <span>Creators can launch dedicated communities and invite their followers directly.</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0F4C81] mt-1.5 shrink-0"></span>
+                <span>General investors can safely join and interact inside communities hosted by creators they follow.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="closeModalSheet()"
+                    class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">
+              Close
+            </button>
+            <button onclick="closeModalSheet(); showToast('Verified Creator application submitted (Demo)', 'badge-check', 'brand')"
+                    class="py-2.5 rounded-xl bg-[#0F4C81] text-white text-xs font-extrabold shadow-sm">
+              Apply as Creator
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function submitCommunityMessage(e) {
+      e.preventDefault();
+      const srv = getActiveCommunityServer();
+      if (!srv.joined) {
+        showToast('Join this community to send messages', 'lock', 'warn');
+        return;
+      }
+      const input = document.getElementById('community-msg-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const ch = getActiveCommunityChannel(srv);
+      if (!ch) return;
+
+      const now = new Date();
+      const timeStr = `Today ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      ch.messages.push({
+        user: 'you_investor',
+        badge: 'Follower',
+        avatarBg: 'bg-emerald-600',
+        avatarText: 'Y',
+        time: timeStr,
+        text
+      });
+      renderApp();
+      const chatList = document.getElementById('community-chat-scroll');
+      if (chatList) chatList.scrollTop = chatList.scrollHeight;
+    }
+
+    function renderCommunityTab(container) {
+      const server = getActiveCommunityServer();
+      const activeChannel = getActiveCommunityChannel(server);
+
+      if (state.community.viewingChat && activeChannel) {
+        container.innerHTML = `
+          <div class="flex-1 min-h-0 flex flex-col bg-white text-slate-900 overflow-hidden">
+            <!-- Chat header (Light Mode) -->
+            <div class="shrink-0 px-3 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button onclick="backToCommunityChannels()"
+                        class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1 text-xs font-extrabold text-slate-900 truncate">
+                    <span class="text-slate-400 font-bold">${activeChannel.type === 'announce' ? '📢' : '#'}</span>
+                    <span>${activeChannel.emoji}</span>
+                    <span class="text-slate-300">|</span>
+                    <span class="truncate">${activeChannel.name}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 truncate">Host: ${server.hostCreator}</div>
+                </div>
+              </div>
+              <button onclick="showToast('Viewing active follower members (Demo)', 'users', 'brand')"
+                      class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Message list -->
+            <div id="community-chat-scroll" class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3.5 space-y-3.5 bg-slate-50/50">
+              <div class="pb-3 border-b border-slate-200 space-y-1">
+                <div class="w-11 h-11 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-lg">${activeChannel.emoji}</div>
+                <div class="text-sm font-extrabold text-slate-900">Welcome to #${activeChannel.name}!</div>
+                <p class="text-[11px] text-slate-500">Follower community channel hosted by ${server.hostCreator}.</p>
+              </div>
+              ${activeChannel.messages.map(m => `
+                <div class="flex items-start gap-2.5">
+                  <div class="w-9 h-9 rounded-full ${m.avatarBg} text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                    ${m.avatarText}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center flex-wrap gap-1.5">
+                      <span class="text-xs font-extrabold text-slate-900">${m.user}</span>
+                      ${m.badge ? `<span class="px-1.5 py-0.2 rounded bg-blue-50 border border-blue-100 text-[9px] font-bold text-[#0F4C81]">${m.badge}</span>` : ''}
+                      <span class="text-[10px] text-slate-400">${m.time}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed mt-0.5 break-words">${m.text}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Bottom message bar (or Join CTA if not joined) -->
+            ${server.joined ? `
+              <form onsubmit="submitCommunityMessage(event)"
+                    class="shrink-0 px-3 py-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+                <button type="button" onclick="showToast('Attach charts or asset cards (Demo)', 'plus', 'brand')"
+                        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+                <input id="community-msg-input" type="text" placeholder="Message #${activeChannel.name}"
+                       class="flex-1 bg-slate-100 text-slate-900 placeholder-slate-400 text-xs rounded-full px-3.5 py-2 focus:outline-none focus:ring-1 focus:ring-[#0F4C81]" />
+                <button type="submit"
+                        class="w-8 h-8 rounded-full bg-[#0F4C81] hover:bg-sky-700 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                </button>
+              </form>
+            ` : `
+              <div class="shrink-0 px-3.5 py-2.5 bg-blue-50 border-t border-blue-100 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-[#0F4C81]">Join as a follower to post</span>
+                <button onclick="toggleJoinCommunityServer('${server.id}')"
+                        class="px-3.5 py-1.5 rounded-full bg-[#0F4C81] text-white text-[11px] font-extrabold shrink-0 shadow-xs">
+                  Follow & Join
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-slate-100 text-slate-900 relative overflow-hidden">
+          <div class="flex-1 min-h-0 flex overflow-hidden">
+            <!-- Left column: Creator community list (Light Mode) -->
+            <aside class="w-[64px] shrink-0 bg-slate-100 pt-2 pb-16 flex flex-col items-center gap-2.5 overflow-y-auto no-scrollbar">
+              <button onclick="showToast('Community mentions & notifications (Demo)', 'message-circle', 'brand')"
+                      class="w-11 h-11 rounded-2xl bg-white border border-slate-200/90 hover:bg-[#0F4C81] text-slate-600 hover:text-white flex items-center justify-center shadow-xs transition-colors shrink-0">
+                <i data-lucide="message-circle" class="w-5 h-5 fill-current"></i>
+              </button>
+
+              <div class="w-7 h-[1.5px] bg-slate-300/80 rounded-full shrink-0"></div>
+
+              ${COMMUNITY_SERVERS.map(srv => {
+                const isSelected = srv.id === server.id;
+                return `
+                  <div class="relative w-full flex items-center justify-center shrink-0">
+                    ${isSelected
+                      ? '<span class="absolute left-0 w-1 h-8 bg-[#0F4C81] rounded-r-full"></span>'
+                      : srv.hasUnreadDot
+                      ? '<span class="absolute left-0 w-1 h-2 bg-slate-500 rounded-r-full"></span>'
+                      : ''
+                    }
+                    <button onclick="selectCommunityServer('${srv.id}')"
+                            title="${srv.name}"
+                            class="relative w-11 h-11 ${isSelected ? 'rounded-2xl ring-2 ring-[#0F4C81] ring-offset-2 ring-offset-slate-100' : 'rounded-full hover:rounded-2xl'} ${srv.iconBg} font-extrabold text-xs flex items-center justify-center shadow-sm transition-all active:scale-95">
+                      <span>${srv.shortIcon}</span>
+                      ${srv.unreadCount > 0 ? `
+                        <span class="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 border-2 border-slate-100 text-[9px] font-num font-extrabold text-white flex items-center justify-center leading-none">
+                          ${srv.unreadCount}
+                        </span>
+                      ` : ''}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+
+              <!-- Creator-only: Create group button -->
+              <button onclick="openCreatorOnlyGroupModal()"
+                      title="Creators Only: Create Group"
+                      class="w-11 h-11 rounded-full bg-white border border-dashed border-slate-300 hover:border-[#0F4C81] text-[#0F4C81] flex items-center justify-center transition-colors shrink-0 mt-0.5">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+              </button>
+            </aside>
+
+            <!-- Right column: Active community banner, host & channels (Light Mode) -->
+            <div class="flex-1 min-w-0 bg-white rounded-tl-2xl flex flex-col overflow-hidden border-l border-t border-slate-200/90 shadow-xs">
+              <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-16">
+                <!-- Banner -->
+                <div class="relative h-[108px] bg-gradient-to-br ${server.bannerGradient} p-3 flex flex-col items-center justify-center text-center overflow-hidden">
+                  <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_65%)]"></div>
+                  <div class="relative z-10 text-xl font-num font-extrabold tracking-widest text-white drop-shadow">
+                    ${server.bannerTitle}
+                  </div>
+                  <div class="relative z-10 text-[9px] font-extrabold tracking-[0.2em] text-white/90 mt-0.5">
+                    ${server.bannerSub}
+                  </div>
+                </div>
+
+                <!-- Community title, host & join button -->
+                <div class="px-3.5 pt-3 pb-2.5 space-y-2.5">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <h2 class="text-[15px] font-extrabold text-slate-900 truncate">${server.name}</h2>
+                      ${server.verified ? `
+                        <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                          <i data-lucide="check" class="w-2.5 h-2.5 stroke-[3]"></i>
+                        </span>
+                      ` : ''}
+                      <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                    </div>
+                    <div class="flex items-center flex-wrap gap-1.5 mt-1">
+                      <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#0F4C81] text-[9px] font-extrabold">${server.hostBadge}</span>
+                      <span class="text-[10px] font-bold text-slate-600 truncate">${server.hostCreator}</span>
+                    </div>
+                    <div class="text-[10px] font-medium text-slate-400 mt-0.5">${server.members} • Follower Community</div>
+                  </div>
+
+                  <!-- Join toggle + Search + Creator guide -->
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="toggleJoinCommunityServer('${server.id}')"
+                            class="px-3 h-8 rounded-full text-[11px] font-extrabold shrink-0 transition-colors ${
+                              server.joined
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-[#0F4C81] text-white shadow-xs'
+                            }">
+                      ${server.joined ? 'Joined ✓' : 'Follow & Join'}
+                    </button>
+                    <button onclick="showToast('Search channels and chat history (Demo)', 'search', 'brand')"
+                            class="flex-1 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-semibold flex items-center justify-center gap-1 transition-colors">
+                      <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                      <span>Search</span>
+                    </button>
+                    <button onclick="openCreatorOnlyGroupModal()"
+                            title="Creators Only: Create Group"
+                            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                      <i data-lucide="shield-plus" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Channels & Roles -->
+                <div class="px-3.5 py-2 border-y border-slate-100">
+                  <button onclick="showToast('Open follower roles & notification settings (Demo)', 'sliders-horizontal', 'brand')"
+                          class="w-full flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-slate-900 py-0.5">
+                    <span class="flex items-center gap-2">
+                      <i data-lucide="list-filter" class="w-4 h-4 text-slate-400"></i>
+                      <span>Channels & Roles</span>
+                    </span>
+                    <span class="text-[9px] font-bold text-slate-400">Creator Only</span>
+                  </button>
+                </div>
+
+                <!-- Categories & Channels list -->
+                <div class="px-2 py-2.5 space-y-3">
+                  ${server.categories.map(cat => {
+                    const collapsed = Boolean(state.community.collapsedCategories[`${server.id}:${cat.name}`]);
+                    return `
+                      <div class="space-y-0.5">
+                        <button onclick="toggleCommunityCategory('${cat.name}')"
+                                class="w-full px-1.5 py-1 flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-800">
+                          <span>${cat.name}</span>
+                          <i data-lucide="${collapsed ? 'chevron-right' : 'chevron-down'}" class="w-3 h-3"></i>
+                        </button>
+
+                        ${collapsed ? '' : cat.channels.map(ch => {
+                          const isSelected = activeChannel && activeChannel.id === ch.id;
+                          return `
+                            <button onclick="selectCommunityChannel('${ch.id}')"
+                                    class="relative w-full px-2.5 py-2 rounded-xl flex items-center gap-2 text-left transition-colors ${
+                                      isSelected
+                                        ? 'bg-blue-50 text-[#0F4C81] font-extrabold'
+                                        : ch.unread
+                                        ? 'text-slate-900 font-bold hover:bg-slate-100'
+                                        : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900'
+                                    }">
+                              ${ch.unread ? '<span class="absolute -left-1.5 w-1 h-2 bg-[#0F4C81] rounded-r-full"></span>' : ''}
+                              ${ch.type === 'announce'
+                                ? `<i data-lucide="megaphone" class="w-4 h-4 ${isSelected ? 'text-[#0F4C81]' : 'text-slate-400'} shrink-0"></i>`
+                                : `<span class="text-base leading-none ${isSelected ? 'text-[#0F4C81]' : 'text-slate-400'} font-bold w-4 text-center shrink-0">#</span>`
+                              }
+                              <span class="text-sm leading-none shrink-0">${ch.emoji}</span>
+                              <span class="text-slate-300 text-xs shrink-0">|</span>
+                              <span class="text-xs truncate">${ch.name}</span>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom floating user profile bar (Light Mode) -->
+          <div class="absolute inset-x-2.5 bottom-2 z-20 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-full px-2.5 py-1.5 flex items-center justify-between shadow-lg">
+            <button onclick="showToast('Follower profile & online status (Demo)', 'user', 'brand')"
+                    class="flex items-center gap-2.5 min-w-0">
+              <div class="relative w-8 h-8 rounded-full bg-gradient-to-br from-[#0F4C81] to-sky-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+                <span>Y</span>
+                <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>
+              </div>
+              <div class="text-left min-w-0 leading-tight">
+                <div class="flex items-center gap-1 text-xs font-extrabold text-slate-900 truncate">
+                  <span>you_investor</span>
+                  <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+                </div>
+                <div class="text-[10px] text-slate-500">Online • Follower Member</div>
+              </div>
+            </button>
+
+            <button onclick="showToast('1 unread mention from your followed host', 'bell', 'brand')"
+                    class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">
+              <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+              <span class="w-4 h-4 rounded-full bg-rose-500 text-[9px] font-num font-extrabold text-white flex items-center justify-center">1</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. TAB 5: Wallet Tab (Rightmost Bottom Tab)
+    // =========================================================================
+    function renderWalletTab(container) {
+      let holdingsValue = 0;
+      const holdingItems = Object.entries(state.wallet.holdings)
+        .filter(([, qty]) => qty > 0)
+        .map(([assetId, qty]) => {
+          const asset = ASSETS[assetId];
+          const val = asset.price * qty;
+          holdingsValue += val;
+          return { asset, qty, val };
+        });
+
+      const totalAssets = state.wallet.cash + holdingsValue;
+
+      container.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-slate-50 overflow-hidden">
+          <div class="shrink-0 bg-white border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full bg-blue-50 text-[#0F4C81] flex items-center justify-center">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 leading-tight">Wallet</div>
+                <div class="text-[9px] font-semibold text-slate-400">Unified Brokerage API & External Wallet View</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Connected</span>
+          </div>
+
+          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3 space-y-3.5">
+            <div class="bg-gradient-to-br from-[#0F4C81] to-slate-900 rounded-3xl p-4 text-white shadow-lg space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-white/75">Total Connected Assets</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">API Active</span>
+              </div>
+              <div class="text-2xl font-num font-extrabold tracking-tight">${formatUSD(totalAssets)}</div>
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15 text-[11px]">
+                <div>
+                  <div class="text-white/65 text-[10px]">Buying Power (Cash)</div>
+                  <div class="font-num font-bold">${formatUSD(state.wallet.cash)}</div>
+                </div>
+                <div>
+                  <div class="text-white/65 text-[10px]">Equities & RWA Value</div>
+                  <div class="font-num font-bold">${formatUSD(holdingsValue)}</div>
+                </div>
+              </div>
+              <button onclick="demoDeposit()"
+                      class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold transition-colors">
+                + Add $1,000 Demo Buying Power
+              </button>
+            </div>
+
+            <section class="space-y-2">
+              <h2 class="text-xs font-extrabold text-slate-800 px-1">Holdings (${holdingItems.length})</h2>
+              ${holdingItems.length === 0 ? `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center text-xs text-slate-500">
+                  No active holdings
+                </div>
+              ` : holdingItems.map(({ asset, qty, val }) => `
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-3 flex items-center justify-between gap-2 shadow-xs">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-[#0F4C81]">${asset.categoryLabel}</div>
+                    <div class="text-xs font-extrabold text-slate-900 truncate">${asset.name}</div>
+                    <div class="text-[11px] font-num text-slate-500 mt-0.5">Owned: <b>${qty} ${asset.unitLabel}</b></div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-xs font-num font-extrabold text-slate-900">${formatUSD(val)}</div>
+                    <button onclick="openTradeModal('${asset.id}', 'sell')"
+                            class="mt-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">
+                      Trade
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </section>
+
+            <section class="space-y-2 pb-2">
+              <h2 class="text-xs font-extrabold text-slate-800 px-1">Recent Orders</h2>
+              <div class="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+                ${state.wallet.history.map(h => {
+                  const asset = ASSETS[h.assetId];
+                  const isBuy = h.side === 'buy';
+                  return `
+                    <div class="p-3 flex items-center justify-between text-xs">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${
+                          isBuy ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                        }">${isBuy ? 'BUY' : 'SELL'}</span>
+                        <div class="min-w-0">
+                          <div class="font-bold text-slate-900 truncate">${asset.shortName} × ${h.qty} ${asset.unitLabel}</div>
+                          <div class="text-[10px] text-slate-400">${h.time} • ${h.source}</div>
+                        </div>
+                      </div>
+                      <div class="font-num font-extrabold text-slate-800 shrink-0">${formatUSD(h.total)}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function demoDeposit() {
+      state.wallet.cash += 1000;
+      if (state.walletOpen) renderWalletOverlay();
+      renderApp();
+      showToast('Added $1,000 to buying power', 'wallet', 'success');
+    }
+
+    // =========================================================================
+    // 11. Bottom Sheet Modals: Website / Company Info / Chart / 1-Click Trade
+    // =========================================================================
+    function openModalSheet(innerHTML) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const sheet = document.getElementById('modal-sheet');
+      if (!backdrop || !sheet) return;
+      sheet.innerHTML = innerHTML;
+      backdrop.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeModalSheet() {
+      const backdrop = document.getElementById('modal-backdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModalSheet();
+    });
+
+    function openCompanyHP(assetId) {
+      const asset = ASSETS[assetId];
+      if (!asset || !asset.companyInfo) return;
+      const info = asset.companyInfo;
+
+      openModalSheet(`
+        <div class="flex flex-col max-h-[84vh]">
+          <div class="shrink-0 px-3.5 pt-3 pb-2.5 bg-slate-100 border-b border-slate-200 space-y-2">
+            <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex-1 min-w-0 flex items-center gap-1.5 bg-white border border-slate-200 rounded-full px-3 py-1.5">
+                <i data-lucide="lock" class="w-3 h-3 text-emerald-600 shrink-0"></i>
+                <span class="text-[11px] font-num text-slate-600 truncate">${info.hpUrl}</span>
+              </div>
+              <button onclick="closeModalSheet()" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar bg-white">
+            <div class="bg-gradient-to-br from-[#0F4C81] to-slate-900 text-white p-5 space-y-2.5">
+              <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold">
+                <i data-lucide="globe" class="w-3 h-3"></i>Official Corporate / IR Site
+              </div>
+              <h2 class="text-base font-extrabold leading-snug">${asset.name}</h2>
+              <p class="text-xs text-white/80 leading-relaxed">${info.hpTagline}</p>
+            </div>
+
+            <div class="p-4 space-y-4">
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                  <div class="text-[10px] text-slate-400">Market / Ticker</div>
+                  <div class="text-xs font-extrabold text-slate-800 mt-0.5">${info.code}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                  <div class="text-[10px] text-slate-400">Market Cap</div>
+                  <div class="text-xs font-num font-extrabold text-slate-800 mt-0.5">${asset.marketCap}</div>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="text-xs font-extrabold text-slate-800">Latest IR Topics</div>
+                <div class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden">
+                  ${info.disclosures.map(d => `
+                    <div class="p-2.5 bg-white text-[11px] space-y-0.5">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-num text-[10px] text-slate-400">${d.date}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#0F4C81] text-[9px] font-bold">${d.type}</span>
+                      </div>
+                      <div class="font-bold text-slate-800 leading-snug">${d.title}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="openCompanyInfoModal('${asset.id}')"
+                        class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold">
+                  Full Financials & Info
+                </button>
+                <a href="${info.hpUrl}" target="_blank" rel="noopener noreferrer"
+                   onclick="showToast('Opening official site in external browser', 'external-link', 'dark')"
+                   class="flex-1 py-2.5 rounded-xl bg-[#0F4C81] text-white text-xs font-extrabold text-center flex items-center justify-center gap-1 shadow-sm">
+                  <span>Open Site</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function openCompanyInfoModal(assetId) {
+      const asset = ASSETS[assetId];
+      if (!asset || !asset.companyInfo) return;
+      const info = asset.companyInfo;
+      const fin = info.financials;
+      const isUp = asset.change >= 0;
+
+      openModalSheet(`
+        <div class="flex flex-col max-h-[85vh]">
+          <div class="shrink-0 p-4 pb-3 border-b border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2.5"></div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#0F4C81] text-[10px] font-extrabold">${asset.categoryLabel}</span>
+                  <span class="text-[10px] font-num font-bold text-slate-500">${info.code}</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900 mt-1">${asset.name}</h3>
+              </div>
+              <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between">
+              <div>
+                <div class="text-[10px] text-slate-500">Current Price / 24h</div>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                  <span class="text-lg font-num font-extrabold text-slate-900">${formatUSD(asset.price)}</span>
+                  <span class="text-xs font-num font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}">${formatChange(asset.change)}</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-500">Market Cap</div>
+                <div class="text-sm font-num font-extrabold text-[#0F4C81] mt-0.5">${asset.marketCap}</div>
+              </div>
+            </div>
+
+            <section class="space-y-1.5">
+              <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="building-2" class="w-3.5 h-3.5 text-[#0F4C81]"></i>Overview
+              </h4>
+              <div class="bg-white border border-slate-200/80 rounded-2xl divide-y divide-slate-100 text-[11px]">
+                <div class="px-3 py-2 flex justify-between gap-3">
+                  <span class="text-slate-500 shrink-0">Sector</span>
+                  <span class="font-bold text-slate-800 text-right">${info.sector}</span>
+                </div>
+                <div class="px-3 py-2 flex justify-between gap-3">
+                  <span class="text-slate-500 shrink-0">CEO / Manager</span>
+                  <span class="font-bold text-slate-800 text-right">${info.ceo}</span>
+                </div>
+                <div class="px-3 py-2 flex justify-between gap-3">
+                  <span class="text-slate-500 shrink-0">Founded</span>
+                  <span class="font-bold text-slate-800 text-right">${info.founded}</span>
+                </div>
+                <div class="px-3 py-2 flex justify-between gap-3">
+                  <span class="text-slate-500 shrink-0">Scale / Info</span>
+                  <span class="font-bold text-slate-800 text-right">${info.employees}</span>
+                </div>
+                <div class="px-3 py-2 flex justify-between items-center gap-3">
+                  <span class="text-slate-500 shrink-0">Website</span>
+                  <button onclick="openCompanyHP('${asset.id}')" class="font-bold text-[#0F4C81] hover:underline flex items-center gap-1 truncate">
+                    <span class="truncate">${info.hpUrl.replace('https://', '')}</span>
+                    <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="space-y-1.5">
+              <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-[#0F4C81]"></i>Key Valuation & Metrics
+              </h4>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">PER / Rating</div>
+                  <div class="text-[11px] font-num font-extrabold text-slate-800 mt-0.5">${info.per}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">PBR / Basis</div>
+                  <div class="text-[11px] font-num font-extrabold text-slate-800 mt-0.5">${info.pbr}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">ROE / Yield</div>
+                  <div class="text-[11px] font-num font-extrabold text-emerald-700 mt-0.5">${info.roe}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">Dividend / Est.</div>
+                  <div class="text-[11px] font-num font-extrabold text-slate-800 mt-0.5">${asset.yieldText}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">Solidity</div>
+                  <div class="text-[11px] font-num font-extrabold text-slate-800 mt-0.5">${info.equityRatio}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">Volume</div>
+                  <div class="text-[11px] font-num font-extrabold text-slate-800 mt-0.5">${asset.volume}</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#0F4C81]"></i>Latest Financials
+                </h4>
+                <span class="text-[10px] font-bold text-slate-400">${fin.period}</span>
+              </div>
+              <div class="bg-white border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+                <div class="grid grid-cols-3 gap-2 text-center pb-2.5 border-b border-slate-100">
+                  <div>
+                    <div class="text-[9px] text-slate-400">Revenue</div>
+                    <div class="text-xs font-num font-extrabold text-slate-900 mt-0.5">${fin.revenue}</div>
+                    <div class="text-[10px] font-num font-bold text-emerald-600">${fin.revenueGrowth}</div>
+                  </div>
+                  <div>
+                    <div class="text-[9px] text-slate-400">Op. Profit</div>
+                    <div class="text-xs font-num font-extrabold text-slate-900 mt-0.5">${fin.opProfit}</div>
+                    <div class="text-[10px] font-num font-bold text-slate-500">Margin ${fin.opMargin}</div>
+                  </div>
+                  <div>
+                    <div class="text-[9px] text-slate-400">Net / Payout</div>
+                    <div class="text-xs font-num font-extrabold text-slate-900 mt-0.5">${fin.netProfit}</div>
+                    <div class="text-[10px] font-bold text-[#0F4C81]">On Track</div>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="text-[10px] font-extrabold text-slate-600">Earnings Highlights</div>
+                  <ul class="space-y-1 text-[11px] text-slate-700 leading-relaxed">
+                    ${fin.highlights.map(h => `
+                      <li class="flex items-start gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#0F4C81] mt-1.5 shrink-0"></span>
+                        <span>${h}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <section class="space-y-1.5">
+              <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>Timely Disclosures & Official IR
+              </h4>
+              <div class="bg-white border border-slate-200/80 rounded-2xl divide-y divide-slate-100 overflow-hidden">
+                ${info.disclosures.map(d => `
+                  <div class="p-2.5 text-[11px] space-y-0.5">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-num text-[10px] text-slate-400">${d.date}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[9px] font-bold">${d.type}</span>
+                    </div>
+                    <div class="font-bold text-slate-800 leading-snug">${d.title}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+
+          <div class="shrink-0 p-3 border-t border-slate-100 bg-white grid grid-cols-3 gap-2">
+            <button onclick="openCompanyHP('${asset.id}')"
+                    class="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-[11px] font-extrabold flex items-center justify-center gap-1">
+              <i data-lucide="globe" class="w-3.5 h-3.5"></i>Website
+            </button>
+            <button onclick="openChartModal('${asset.id}')"
+                    class="py-2.5 rounded-xl bg-blue-50 text-[#0F4C81] text-[11px] font-extrabold flex items-center justify-center gap-1">
+              <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>Chart
+            </button>
+            <button onclick="openTradeModal('${asset.id}', 'buy')"
+                    class="py-2.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow-sm">
+              <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i>Trade
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openChartModal(assetId) {
+      const asset = ASSETS[assetId];
+      if (!asset) return;
+      const isUp = asset.change >= 0;
+      const points = asset.series[state.chartRange] || asset.series['1D'];
+      const min = Math.min(...points) * 0.995;
+      const max = Math.max(...points) * 1.005;
+      const span = max - min || 1;
+
+      const coords = points.map((p, i) => {
+        const x = (i / (points.length - 1)) * 300;
+        const y = 110 - ((p - min) / span) * 95;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const linePoints = coords.join(' ');
+      const areaPoints = `0,115 ${linePoints} 300,115`;
+      const strokeColor = isUp ? '#059669' : '#e11d48';
+
+      openModalSheet(`
+        <div class="p-4 space-y-3.5">
+          <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-[#0F4C81]">${asset.categoryLabel}</span>
+              <h3 class="text-sm font-extrabold text-slate-900">${asset.name}</h3>
+            </div>
+            <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-num font-extrabold text-slate-900">${formatUSD(asset.price)}</span>
+            <span class="text-xs font-num font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}">${formatChange(asset.change)}</span>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl border border-slate-100 p-3">
+            <svg viewBox="0 0 300 115" class="w-full h-32 overflow-visible">
+              <defs>
+                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
+                </linearGradient>
+              </defs>
+              <polygon points="${areaPoints}" fill="url(#chartGrad)" />
+              <polyline points="${linePoints}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div class="grid grid-cols-4 gap-1 mt-2">
+              ${['1D', '1W', '1M', '1Y'].map(r => `
+                <button onclick="setChartRange('${asset.id}', '${r}')"
+                        class="py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                          state.chartRange === r ? 'bg-[#0F4C81] text-white' : 'text-slate-500 hover:bg-slate-200/60'
+                        }">
+                  ${r}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 text-[10px]">
+            <div><div class="text-slate-400">Market Cap</div><div class="font-bold text-slate-800 mt-0.5">${asset.marketCap}</div></div>
+            <div><div class="text-slate-400">Volume</div><div class="font-bold text-slate-800 mt-0.5">${asset.volume}</div></div>
+            <div><div class="text-slate-400">Est. Yield</div><div class="font-bold text-slate-800 mt-0.5">${asset.yieldText}</div></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="openTradeModal('${asset.id}', 'sell')"
+                    class="py-3 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-extrabold">
+              Sell
+            </button>
+            <button onclick="openTradeModal('${asset.id}', 'buy')"
+                    class="py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-md">
+              Buy
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function setChartRange(assetId, range) {
+      state.chartRange = range;
+      openChartModal(assetId);
+    }
+
+    function openTradeModal(assetId, side = 'buy') {
+      state.tradeDraft.assetId = assetId;
+      state.tradeDraft.side = side;
+      renderTradeModal();
+    }
+
+    function renderTradeModal() {
+      const d = state.tradeDraft;
+      const asset = ASSETS[d.assetId];
+      if (!asset) return;
+
+      const isBuy = d.side === 'buy';
+      const qty = Math.max(1, Math.floor(d.amount / asset.price));
+      const estimatedTotal = qty * asset.price;
+      const owned = state.wallet.holdings[asset.id] || 0;
+
+      openModalSheet(`
+        <div class="p-4 space-y-3.5">
+          <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-[#0F4C81]">1-Click Order (Frontend Integration)</span>
+              <h3 class="text-sm font-extrabold text-slate-900">${asset.name}</h3>
+            </div>
+            <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button onclick="updateTradeSide('buy')"
+                    class="py-2 rounded-lg text-xs font-extrabold transition-all ${
+                      isBuy ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500'
+                    }">Buy</button>
+            <button onclick="updateTradeSide('sell')"
+                    class="py-2 rounded-lg text-xs font-extrabold transition-all ${
+                      !isBuy ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500'
+                    }">Sell</button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-600">Order Amount (USD)</span>
+              <span class="text-slate-500">Price: <b class="font-num text-slate-800">${formatUSD(asset.price)}</b> / Owned: <b class="font-num">${owned} ${asset.unitLabel}</b></span>
+            </div>
+            <input id="trade-amount-input" type="number" step="10" min="10" value="${d.amount}"
+                   onchange="updateTradeAmount(this.value)"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-num text-base font-extrabold text-slate-900 focus:outline-none focus:border-[#0F4C81] focus:bg-white" />
+            <div class="grid grid-cols-3 gap-1.5">
+              ${[100, 500, 1000].map(val => `
+                <button onclick="updateTradeAmount(${val})"
+                        class="py-1.5 rounded-lg text-[11px] font-num font-bold border ${
+                          d.amount === val ? 'bg-blue-50 border-[#0F4C81] text-[#0F4C81]' : 'bg-white border-slate-200 text-slate-600'
+                        }">
+                  ${formatUSD(val)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3 space-y-1.5 text-xs border border-slate-100">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Est. Quantity</span>
+              <span class="font-num font-extrabold text-slate-900">${qty} ${asset.unitLabel}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Est. Total</span>
+              <span class="font-num font-extrabold text-slate-900">${formatUSD(estimatedTotal)}</span>
+            </div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-500">Connected via</span>
+              <span class="font-bold text-[#0F4C81]">${d.source}</span>
+            </div>
+          </div>
+
+          <button onclick="executeTrade()"
+                  class="w-full py-3.5 rounded-2xl text-white text-xs font-extrabold shadow-lg active:scale-[0.98] transition-transform ${
+                    isBuy ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'
+                  }">
+            ${isBuy ? `Confirm Purchase in 1 Click (${formatUSD(estimatedTotal)})` : `Confirm Sale in 1 Click (${formatUSD(estimatedTotal)})`}
+          </button>
+        </div>
+      `);
+    }
+
+    function updateTradeSide(side) {
+      state.tradeDraft.side = side;
+      renderTradeModal();
+    }
+
+    function updateTradeAmount(val) {
+      const parsed = parseInt(val, 10);
+      if (!isNaN(parsed) && parsed > 0) {
+        state.tradeDraft.amount = parsed;
+      }
+      renderTradeModal();
+    }
+
+    function executeTrade() {
+      const inputEl = document.getElementById('trade-amount-input');
+      if (inputEl) {
+        const parsed = parseInt(inputEl.value, 10);
+        if (!isNaN(parsed) && parsed > 0) state.tradeDraft.amount = parsed;
+      }
+
+      const d = state.tradeDraft;
+      const asset = ASSETS[d.assetId];
+      const qty = Math.max(1, Math.floor(d.amount / asset.price));
+      const total = qty * asset.price;
+      const owned = state.wallet.holdings[asset.id] || 0;
+
+      if (d.side === 'buy') {
+        if (state.wallet.cash < total) {
+          showToast('Insufficient buying power (top up in Wallet)', 'alert-circle', 'warn');
+          return;
+        }
+        state.wallet.cash -= total;
+        state.wallet.holdings[asset.id] = owned + qty;
+      } else {
+        if (owned < qty) {
+          showToast(`Exceeds current holdings (${owned} ${asset.unitLabel})`, 'alert-circle', 'warn');
+          return;
+        }
+        state.wallet.cash += total;
+        state.wallet.holdings[asset.id] = owned - qty;
+      }
+
+      const now = new Date();
+      const timeStr = `Today ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.wallet.history.unshift({
+        time: timeStr,
+        side: d.side,
+        assetId: asset.id,
+        qty,
+        total,
+        source: d.source
+      });
+
+      closeModalSheet();
+      if (state.walletOpen) renderWalletOverlay();
+      renderApp();
+      showToast(`${d.side === 'buy' ? 'Bought' : 'Sold'} ${qty} ${asset.unitLabel} of ${asset.shortName}`, 'check-circle-2', 'success');
+    }
+
+    // =========================================================================
+    // 12. App Initialization
+    // =========================================================================
+    function initApp() {
+      const now = new Date();
+      const timeEl = document.getElementById('status-time');
+      if (timeEl) {
+        timeEl.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+      updateBottomNavUI();
+      renderApp();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+    window.addEventListener('load', refreshIcons);
+  </script>
+</body>
+</html>
