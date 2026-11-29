@@ -1,0 +1,3808 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>次世代金融メディア — ピッチ用プロトタイプ</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Inter"', 'system-ui', 'sans-serif'],
+            num: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* スクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* TikTok風 縦スナップスクロール */
+    .snap-container {
+      scroll-snap-type: y mandatory;
+    }
+    .snap-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    /* ライブ配信パルスリング */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .live-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #f43f5e;
+      animation: pulse-ring 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* リアルタイム音声波形バー */
+    @keyframes bar-wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .audio-bar {
+      transform-origin: bottom;
+      animation: bar-wave 1.05s ease-in-out infinite;
+    }
+
+    /* 背景の緩やかなライブモーション */
+    @keyframes subtle-zoom {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .live-bg-motion {
+      animation: subtle-zoom 9s ease-in-out infinite;
+    }
+
+    /* ボトムシートのスライドアップ */
+    @keyframes slide-up {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet-up {
+      animation: slide-up 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* トースト通知 */
+    @keyframes fade-in-down {
+      from { transform: translate(-50%, -12px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .animate-toast {
+      animation: fade-in-down 0.2s ease-out forwards;
+    }
+
+    /* スクロール連動：上部タブ・下部タブの引っ込みアニメーション */
+    .chrome-header {
+      max-height: 110px;
+      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.2s ease;
+    }
+    .chrome-header.is-hidden {
+      max-height: 0;
+      transform: translateY(-100%);
+      opacity: 0;
+      border-bottom-width: 0;
+      pointer-events: none;
+    }
+    #bottom-nav {
+      transition: margin-bottom 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.2s ease;
+    }
+    #bottom-nav.is-hidden {
+      margin-bottom: -68px;
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-200/80 text-slate-900 font-sans antialiased min-h-screen flex items-center justify-center sm:p-5 overflow-hidden select-none">
+
+  <!-- スマホアプリ専用フレーム -->
+  <div id="phone-frame"
+       class="relative w-full h-[100dvh] sm:w-[390px] sm:h-[844px] sm:max-h-[95vh] bg-white sm:rounded-[48px] sm:shadow-[0_24px_70px_-15px_rgba(15,23,42,0.35)] sm:border-[10px] sm:border-slate-900 flex flex-col overflow-hidden">
+
+    <!-- iOS風ステータスバー -->
+    <div id="status-bar" class="shrink-0 h-11 bg-slate-950 px-6 flex items-center justify-between text-[12px] font-semibold text-white z-30 transition-colors relative">
+      <span id="status-time" class="font-num tracking-tight">23:48</span>
+      <div class="hidden sm:block absolute left-1/2 -translate-x-1/2 top-2 w-24 h-6 bg-slate-900 rounded-full"></div>
+      <div class="flex items-center gap-1.5">
+        <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <div class="w-5 h-2.5 border border-current rounded-[3px] p-[1px] flex items-center">
+          <div class="w-full h-full bg-current rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- トースト通知エリア -->
+    <div id="toast-container" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-[60] w-[88%] flex flex-col items-center gap-2"></div>
+
+    <!-- メインコンテンツ領域 -->
+    <main id="app-content" class="flex-1 min-h-0 flex flex-col relative overflow-hidden bg-slate-50"></main>
+
+    <!-- フルオーバーレイ視聴画面（LIVE視聴ルーム / 横動画視聴画面） -->
+    <div id="watch-overlay" class="hidden absolute inset-x-0 top-11 bottom-[68px] z-30 bg-white flex flex-col overflow-hidden"></div>
+
+    <!-- スライドオーバーレイ：ウォレット画面（どのタブからもヌルッと開閉） -->
+    <div id="wallet-overlay"
+         class="absolute inset-x-0 top-11 bottom-[68px] z-[35] bg-slate-50 flex flex-col overflow-hidden transform translate-y-full pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[0_-12px_30px_-10px_rgba(15,23,42,0.18)]"></div>
+
+    <!-- ボトムシート（チャート / 売買 / コメント / 企業情報 / HP / 記事） -->
+    <div id="modal-backdrop" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end justify-center">
+      <div id="modal-sheet" class="w-full bg-white rounded-t-3xl shadow-2xl max-h-[86%] flex flex-col overflow-hidden animate-sheet-up"></div>
+    </div>
+
+    <!-- 下位タブ：5タブ構成（ウォレットは一番右に配置） -->
+    <nav id="bottom-nav" class="shrink-0 h-[68px] bg-white border-t border-slate-200 px-1.5 pt-1.5 pb-4 sm:pb-5 z-40 relative">
+      <div class="grid grid-cols-5 items-center gap-0.5 h-full">
+        <!-- 1：動画 -->
+        <button onclick="switchBottomTab('video')" id="nav-video"
+                class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-[#0F4C81]">
+          <i data-lucide="play-square" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-bold">動画</span>
+        </button>
+
+        <!-- 2：メディア -->
+        <button onclick="switchBottomTab('media')" id="nav-media"
+                class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
+          <i data-lucide="newspaper" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">メディア</span>
+        </button>
+
+        <!-- 3：人気商品 -->
+        <button onclick="switchBottomTab('products')" id="nav-products"
+                class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
+          <i data-lucide="flame" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">人気商品</span>
+        </button>
+
+        <!-- 4：コミュニティ（配信者主宰・ライトモード） -->
+        <button onclick="switchBottomTab('community')" id="nav-community"
+                class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
+          <i data-lucide="messages-square" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">コミュニティ</span>
+        </button>
+
+        <!-- 5（一番右）：ウォレット -->
+        <button onclick="toggleWalletOverlay()" id="nav-wallet"
+                class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
+          <i data-lucide="wallet" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">ウォレット</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- iPhoneホームバー -->
+    <div class="hidden sm:block absolute bottom-1.5 left-1/2 -translate-x-1/2 w-32 h-1 bg-slate-300 rounded-full z-40 pointer-events-none"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. マスターデータ（銘柄・RWA / 縦動画 / 横動画 / メディア記事 / コミュニティ）
+    // =========================================================================
+    const ASSETS = {
+      'NEXT': {
+        id: 'NEXT',
+        name: 'ネクストテック株式会社',
+        shortName: 'NEXT 株',
+        category: 'stock',
+        sector: 'ai',
+        sectorLabel: 'AI・テック',
+        popularityScore: 98,
+        yieldNum: 1.8,
+        categoryLabel: '株式・IR公式',
+        price: 4280,
+        change: 5.4,
+        marketCap: '3,420億円',
+        volume: '128.4万株',
+        yieldText: '1.8%',
+        unitLabel: '株',
+        companyInfo: {
+          code: '東証プライム 4280',
+          sector: '情報・通信業（生成AIインフラ）',
+          ceo: '代表取締役社長 佐藤 健一',
+          founded: '2016年4月',
+          employees: '1,240名（連結）',
+          hpUrl: 'https://www.nexttech-ir.example.jp',
+          hpTagline: '次世代AI計算基盤で、企業の意思決定をリアルタイム化する。',
+          per: '28.4倍',
+          pbr: '4.12倍',
+          roe: '19.8%',
+          equityRatio: '64.2%',
+          financials: {
+            period: '2026年3月期 第3四半期（累計）',
+            revenue: '482億円',
+            revenueGrowth: '+42.1%',
+            opProfit: '118.5億円',
+            opMargin: '24.6%',
+            netProfit: '81.2億円',
+            highlights: [
+              '法人向けAIクラウド契約社数が前年同期比+58%の2,140社を突破',
+              '通期営業利益予想を145億円→171億円へ上方修正（+17.9%）',
+              '期末配当を1株あたり5円増配予定（年間配当78円）'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/12', type: '決算短信', title: '2026年3月期 第3四半期決算短信〔日本基準〕（連結）' },
+            { date: '2026/02/12', type: '業績予想', title: '通期連結業績予想および配当予想の修正（上方修正・増配）に関するお知らせ' },
+            { date: '2026/01/20', type: '業務提携', title: '大手金融機関3社との次世代IRデータ基盤の共同実証開始について' }
+          ]
+        },
+        series: {
+          '1日': [4050, 4080, 4065, 4120, 4180, 4160, 4215, 4250, 4280],
+          '1週': [3890, 3920, 3980, 3950, 4040, 4110, 4190, 4230, 4280],
+          '1ヶ月': [3520, 3610, 3580, 3740, 3820, 3910, 4050, 4180, 4280],
+          '1年': [2400, 2650, 2890, 2780, 3120, 3450, 3720, 4010, 4280]
+        }
+      },
+      'QUANTUM-AI': {
+        id: 'QUANTUM-AI',
+        name: 'クオンタムクラウド株式会社',
+        shortName: 'Q-AI 株',
+        category: 'stock',
+        sector: 'ai',
+        sectorLabel: 'AI・テック',
+        popularityScore: 87,
+        yieldNum: 0.9,
+        categoryLabel: '株式・AIクラウド',
+        price: 3150,
+        change: 8.2,
+        marketCap: '1,680億円',
+        volume: '94.6万株',
+        yieldText: '0.9%',
+        unitLabel: '株',
+        companyInfo: {
+          code: '東証プライム 4395',
+          sector: '情報・通信業（GPUクラウド）',
+          ceo: '代表取締役社長 中村 翼',
+          founded: '2018年2月',
+          employees: '540名',
+          hpUrl: 'https://www.quantum-cloud-ir.example.jp',
+          hpTagline: '国内最大級の分散GPUインフラで生成AI開発を加速。',
+          per: '34.1倍',
+          pbr: '5.05倍',
+          roe: '16.4%',
+          equityRatio: '58.9%',
+          financials: {
+            period: '2026年3月期 第3四半期',
+            revenue: '264億円',
+            revenueGrowth: '+51.3%',
+            opProfit: '58.2億円',
+            opMargin: '22.0%',
+            netProfit: '39.8億円',
+            highlights: [
+              '国産LLM開発企業向けGPUクラスタの稼働率が96%を突破',
+              'データセンター第3拠点を北海道に新設発表'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/15', type: '決算短信', title: '2026年3月期 第3四半期決算短信および増設投資計画' }
+          ]
+        },
+        series: {
+          '1日': [2910, 2940, 2980, 3010, 3045, 3080, 3110, 3130, 3150],
+          '1週': [2750, 2810, 2860, 2900, 2950, 3020, 3070, 3110, 3150],
+          '1ヶ月': [2500, 2580, 2670, 2740, 2830, 2920, 3010, 3090, 3150],
+          '1年': [1820, 2010, 2190, 2340, 2520, 2710, 2890, 3020, 3150]
+        }
+      },
+      'ANIME-RWA': {
+        id: 'ANIME-RWA',
+        name: 'アニメ製作委員会 IPトークン第2弾',
+        shortName: 'ANIME-RWA',
+        category: 'rwa',
+        sector: 'ip',
+        sectorLabel: 'エンタメIP',
+        popularityScore: 95,
+        yieldNum: 8.2,
+        categoryLabel: 'RWA (アニメIP)',
+        price: 10000,
+        change: 12.8,
+        marketCap: '12.5億円',
+        volume: '4,280口',
+        yieldText: '想定 8.2%',
+        unitLabel: '口',
+        companyInfo: {
+          code: 'RWA-IP02（セキュリティトークン）',
+          sector: 'エンタメIP・コンテンツ収益分配',
+          ceo: '組成・管理：ジャパンIPアセットマネジメント株式会社',
+          founded: '2025年10月組成',
+          employees: '製作委員会 参画8社',
+          hpUrl: 'https://www.anime-rwa-official.example.jp',
+          hpTagline: 'ファンと創るグローバルアニメIP。配信・グッズ収益を透明に分配。',
+          per: '対象外',
+          pbr: '1.08倍（NAV比）',
+          roe: '想定IRR 8.2%',
+          equityRatio: '裏付資産100%信託保全',
+          financials: {
+            period: '第1期 運用レポート（速報）',
+            revenue: '6.8億円',
+            revenueGrowth: '+64.0%',
+            opProfit: '2.9億円',
+            opMargin: '42.6%',
+            netProfit: '分配原資 2.4億円',
+            highlights: [
+              '北米・アジア圏の大手SVOD配信ライセンス販売が計画比135%で進捗',
+              '保有者特典として劇場版エンドロール記載＆限定ファンミーティング実施',
+              '第1回収益分配金は1口あたり410円（年率換算8.2%）を予定'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/18', type: '運用報告', title: '海外配信ロイヤリティ確定および第1回分配金見通しのお知らせ' },
+            { date: '2026/01/30', type: 'IP展開', title: '第2クール制作決定およびグローバル商品化ライセンス契約締結' }
+          ]
+        },
+        series: {
+          '1日': [8860, 8950, 9100, 9240, 9400, 9550, 9780, 9910, 10000],
+          '1週': [8200, 8400, 8550, 8700, 8920, 9150, 9480, 9750, 10000],
+          '1ヶ月': [7500, 7700, 7950, 8100, 8450, 8800, 9200, 9600, 10000],
+          '1年': [5000, 5400, 6100, 6500, 7200, 7900, 8600, 9300, 10000]
+        }
+      },
+      'MUSIC-RWA': {
+        id: 'MUSIC-RWA',
+        name: 'J-POPマスター音源ロイヤリティ RWA',
+        shortName: 'MUSIC-RWA',
+        category: 'rwa',
+        sector: 'ip',
+        sectorLabel: 'エンタメIP',
+        popularityScore: 84,
+        yieldNum: 6.5,
+        categoryLabel: 'RWA (音楽IP)',
+        price: 15000,
+        change: 4.3,
+        marketCap: '8.4億円',
+        volume: '2,150口',
+        yieldText: '想定 6.5%',
+        unitLabel: '口',
+        companyInfo: {
+          code: 'RWA-MU04（音楽著作権ST）',
+          sector: 'エンタメIP・ストリーミング印税分配',
+          ceo: '組成・管理：サウンドキャピタル株式会社',
+          founded: '2025年7月組成',
+          employees: '対象カタログ 120楽曲',
+          hpUrl: 'https://www.music-rwa-official.example.jp',
+          hpTagline: '世界中で再生されるJ-POPヒット曲の印税収益を四半期ごとに分配。',
+          per: '対象外',
+          pbr: '1.04倍（NAV比）',
+          roe: '想定IRR 6.5%',
+          equityRatio: '著作権信託保全100%',
+          financials: {
+            period: '第2期 ロイヤリティ分配報告',
+            revenue: '1.92億円',
+            revenueGrowth: '+28.4%',
+            opProfit: '1.45億円',
+            opMargin: '75.5%',
+            netProfit: '分配原資 1.28億円',
+            highlights: [
+              '海外ストリーミング再生数が前年同期比+44%増加',
+              'SNSショート動画でのバイラルによりカタログ全体の収益が底上げ'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/11', type: '分配報告', title: '第2期ストリーミング印税実績および四半期分配金確定のお知らせ' }
+          ]
+        },
+        series: {
+          '1日': [14380, 14450, 14520, 14600, 14680, 14790, 14860, 14930, 15000],
+          '1週': [14100, 14200, 14320, 14450, 14560, 14680, 14800, 14910, 15000],
+          '1ヶ月': [13600, 13780, 13950, 14120, 14300, 14480, 14690, 14850, 15000],
+          '1年': [12000, 12450, 12900, 13300, 13750, 14100, 14450, 14750, 15000]
+        }
+      },
+      'SHIBUYA-RE': {
+        id: 'SHIBUYA-RE',
+        name: '渋谷スクエア商業ビル RWA',
+        shortName: 'SHIBUYA-RE',
+        category: 'rwa',
+        sector: 'realestate',
+        sectorLabel: '不動産RWA',
+        popularityScore: 91,
+        yieldNum: 5.8,
+        categoryLabel: 'RWA (不動産)',
+        price: 50000,
+        change: 2.1,
+        marketCap: '48.0億円',
+        volume: '890口',
+        yieldText: '5.8%',
+        unitLabel: '口',
+        companyInfo: {
+          code: 'RWA-RE08（不動産ST）',
+          sector: '都心商業不動産・賃貸収益',
+          ceo: 'アセットマネージャー：メトロポリタン・リアルティ株式会社',
+          founded: '2024年6月組成',
+          employees: '対象物件：渋谷駅徒歩3分',
+          hpUrl: 'https://www.shibuya-square-rwa.example.jp',
+          hpTagline: '渋谷一等地の商業不動産を、5万円からポートフォリオへ。',
+          per: '対象外',
+          pbr: '1.02倍（鑑定比）',
+          roe: 'NOI利回り 5.8%',
+          equityRatio: 'LTV 42.0%',
+          financials: {
+            period: '2025年12月期 決算（6ヶ月）',
+            revenue: '2.14億円',
+            revenueGrowth: '+6.4%',
+            opProfit: '1.48億円',
+            opMargin: '69.1%',
+            netProfit: '1.39億円',
+            highlights: [
+              'テナント稼働率は98.4%を維持、商業フロアの賃料改定で+7.2%増額',
+              '半期ごとの安定分配を実施（直近分配実績：1口あたり1,450円）',
+              '外部不動産鑑定評価額が取得時比+4.8%上昇'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/05', type: '決算報告', title: '第3期（2025年12月期）不動産セキュリティトークン決算および分配金確定' },
+            { date: '2026/01/15', type: '稼働状況', title: '2025年12月末時点のテナント稼働率（98.4%）に関するお知らせ' }
+          ]
+        },
+        series: {
+          '1日': [48950, 49100, 49200, 49350, 49400, 49650, 49800, 49900, 50000],
+          '1週': [48200, 48400, 48500, 48750, 49000, 49250, 49500, 49800, 50000],
+          '1ヶ月': [47100, 47400, 47800, 48000, 48400, 48900, 49300, 49650, 50000],
+          '1年': [44000, 44800, 45500, 46200, 47000, 47900, 48600, 49400, 50000]
+        }
+      },
+      'GINZA-RE': {
+        id: 'GINZA-RE',
+        name: '銀座ラグジュアリーホテル RWA',
+        shortName: 'GINZA-RE',
+        category: 'rwa',
+        sector: 'realestate',
+        sectorLabel: '不動産RWA',
+        popularityScore: 82,
+        yieldNum: 6.2,
+        categoryLabel: 'RWA (ホテル不動産)',
+        price: 30000,
+        change: 3.4,
+        marketCap: '32.0億円',
+        volume: '1,120口',
+        yieldText: '6.2%',
+        unitLabel: '口',
+        companyInfo: {
+          code: 'RWA-RE12（ホテル不動産ST）',
+          sector: 'インバウンド商業・ホテル不動産',
+          ceo: 'アセットマネージャー：銀座アセットパートナーズ',
+          founded: '2025年3月組成',
+          employees: '客室数 148室（銀座駅徒歩4分）',
+          hpUrl: 'https://www.ginza-hotel-rwa.example.jp',
+          hpTagline: 'インバウンド需要を取り込む銀座ホテルの宿泊収益を分配。',
+          per: '対象外',
+          pbr: '1.05倍（鑑定比）',
+          roe: 'NOI利回り 6.2%',
+          equityRatio: 'LTV 45.0%',
+          financials: {
+            period: '2025年12月期 運用実績',
+            revenue: '3.42億円',
+            revenueGrowth: '+18.5%',
+            opProfit: '1.86億円',
+            opMargin: '54.4%',
+            netProfit: '1.62億円',
+            highlights: [
+              'インバウンド客比率78%、平均客室単価（ADR）が前年比+19%上昇',
+              '10口以上の保有で年1回の宿泊優待割引チケットを付与'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/08', type: '稼働報告', title: '2026年1月度 客室稼働率（94.2%）およびADR速報のお知らせ' }
+          ]
+        },
+        series: {
+          '1日': [29010, 29120, 29250, 29380, 29500, 29640, 29780, 29900, 30000],
+          '1週': [28600, 28750, 28900, 29100, 29280, 29450, 29680, 29850, 30000],
+          '1ヶ月': [27900, 28150, 28400, 28700, 29000, 29300, 29550, 29800, 30000],
+          '1年': [25500, 26100, 26750, 27300, 27900, 28500, 29050, 29550, 30000]
+        }
+      },
+      'GREEN-BOND': {
+        id: 'GREEN-BOND',
+        name: 'エコパワー社債トークン 2029',
+        shortName: 'GREEN-BOND',
+        category: 'stock',
+        sector: 'energy',
+        sectorLabel: '再エネ・社債',
+        popularityScore: 86,
+        yieldNum: 3.4,
+        categoryLabel: 'デジタル社債',
+        price: 100000,
+        change: 0.6,
+        marketCap: '150億円',
+        volume: '320口',
+        yieldText: '3.4% 固定',
+        unitLabel: '口',
+        companyInfo: {
+          code: 'BOND-EP29（デジタル社債）',
+          sector: '再生可能エネルギー・グリーンボンド',
+          ceo: '発行体：エコパワー株式会社（代表取締役社長 鈴木 誠）',
+          founded: '2012年8月',
+          employees: '680名',
+          hpUrl: 'https://www.ecopower-ir.example.jp',
+          hpTagline: 'クリーンエネルギーの発電収益を裏付けとした安定利回り社債。',
+          per: '格付 A-（JCR）',
+          pbr: '償還 2029年3月',
+          roe: '年利 3.40%固定',
+          equityRatio: '自己資本比率 51.8%',
+          financials: {
+            period: '2026年3月期 第3四半期',
+            revenue: '312億円',
+            revenueGrowth: '+11.2%',
+            opProfit: '68.4億円',
+            opMargin: '21.9%',
+            netProfit: '44.0億円',
+            highlights: [
+              '国内太陽光・蓄電池ファームの稼働率が計画を上回り安定推移',
+              '年2回（3月・9月）の利払い＋保有者向け再エネ電力ポイント還元',
+              'グリーンボンドフレームワーク外部評価「Green1(F)」取得済み'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/10', type: '決算短信', title: '2026年3月期 第3四半期決算および社債利払いスケジュールのご案内' },
+            { date: '2026/01/12', type: 'ESG報告', title: '年間CO2削減インパクトレポート（2025年度版）の公開' }
+          ]
+        },
+        series: {
+          '1日': [99400, 99500, 99550, 99600, 99700, 99800, 99850, 99920, 100000],
+          '1週': [99100, 99200, 99350, 99450, 99600, 99750, 99850, 99900, 100000],
+          '1ヶ月': [98500, 98700, 98900, 99100, 99300, 99500, 99700, 99850, 100000],
+          '1年': [97200, 97600, 98000, 98400, 98800, 99100, 99400, 99700, 100000]
+        }
+      },
+      'SOLAR-RWA': {
+        id: 'SOLAR-RWA',
+        name: '九州メガソーラー発電収益 RWA',
+        shortName: 'SOLAR-RWA',
+        category: 'rwa',
+        sector: 'energy',
+        sectorLabel: '再エネ・社債',
+        popularityScore: 79,
+        yieldNum: 4.9,
+        categoryLabel: 'RWA (再エネ発電)',
+        price: 20000,
+        change: 1.5,
+        marketCap: '24.5億円',
+        volume: '760口',
+        yieldText: '4.9%',
+        unitLabel: '口',
+        companyInfo: {
+          code: 'RWA-EN03（インフラST）',
+          sector: '再生可能エネルギー・売電収益分配',
+          ceo: '運営：グリーングリッド・アセット株式会社',
+          founded: '2024年11月組成',
+          employees: '発電出力 18.5MW（蓄電池併設）',
+          hpUrl: 'https://www.solar-rwa-official.example.jp',
+          hpTagline: '蓄電池併設型メガソーラーの安定売電キャッシュフローを小口化。',
+          per: '対象外',
+          pbr: '1.01倍',
+          roe: '想定利回り 4.9%',
+          equityRatio: '長期PPA契約20年',
+          financials: {
+            period: '2025年下期 発電・分配報告',
+            revenue: '1.48億円',
+            revenueGrowth: '+4.8%',
+            opProfit: '1.02億円',
+            opMargin: '68.9%',
+            netProfit: '0.94億円',
+            highlights: [
+              '大型蓄電池の併設により出力抑制ロスを最小化',
+              '大手データセンター向け長期PPA契約で売電単価を安定確保'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/03', type: '発電実績', title: '2026年1月度 発電量および売電収益レポート公開' }
+          ]
+        },
+        series: {
+          '1日': [19700, 19740, 19790, 19820, 19860, 19900, 19940, 19970, 20000],
+          '1週': [19550, 19620, 19680, 19750, 19800, 19860, 19920, 19960, 20000],
+          '1ヶ月': [19200, 19320, 19450, 19560, 19680, 19780, 19860, 19940, 20000],
+          '1年': [18500, 18700, 18900, 19100, 19300, 19500, 19700, 19850, 20000]
+        }
+      },
+      'AERO-TECH': {
+        id: 'AERO-TECH',
+        name: 'スカイロボティクス株式会社',
+        shortName: 'AERO 株',
+        category: 'stock',
+        sector: 'mobility',
+        sectorLabel: 'ロボ・物流',
+        popularityScore: 88,
+        yieldNum: 0.5,
+        categoryLabel: '株式・成長市場',
+        price: 2650,
+        change: -1.3,
+        marketCap: '890億円',
+        volume: '64.2万株',
+        yieldText: '0.5%',
+        unitLabel: '株',
+        companyInfo: {
+          code: '東証グロース 6590',
+          sector: '機械・自律ドローン物流',
+          ceo: '代表取締役CEO 高橋 蓮',
+          founded: '2018年11月',
+          employees: '310名',
+          hpUrl: 'https://www.skyrobotics-ir.example.jp',
+          hpTagline: '空の物流インフラを再定義する、国産自律飛行ロボティクス。',
+          per: '46.2倍',
+          pbr: '6.40倍',
+          roe: '11.4%',
+          equityRatio: '72.5%',
+          financials: {
+            period: '2026年3月期 第3四半期',
+            revenue: '94.5億円',
+            revenueGrowth: '+56.8%',
+            opProfit: '6.2億円',
+            opMargin: '6.6%',
+            netProfit: '4.1億円',
+            highlights: [
+              '離島・山間部向けレベル4自律配送ドローンの自治体導入が28拠点へ拡大',
+              '先行投資フェーズを抜け、第3四半期単体で営業黒字化を達成',
+              '2027年3月期の通期黒字定着に向けた量産ライン増設を完了'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/14', type: '決算短信', title: '2026年3月期 第3四半期決算短信および四半期営業黒字化のお知らせ' },
+            { date: '2026/01/25', type: '受注獲得', title: '大手物流グループ向け自律配送機体120機の大型受注に関するお知らせ' }
+          ]
+        },
+        series: {
+          '1日': [2685, 2690, 2675, 2680, 2665, 2660, 2655, 2645, 2650],
+          '1週': [2740, 2720, 2710, 2730, 2695, 2680, 2670, 2660, 2650],
+          '1ヶ月': [2580, 2640, 2710, 2760, 2730, 2700, 2685, 2665, 2650],
+          '1年': [1980, 2120, 2340, 2490, 2620, 2780, 2710, 2680, 2650]
+        }
+      },
+      'EV-MOBILITY': {
+        id: 'EV-MOBILITY',
+        name: 'ネクストモビリティ自動運転株式会社',
+        shortName: 'NVM 株',
+        category: 'stock',
+        sector: 'mobility',
+        sectorLabel: 'ロボ・物流',
+        popularityScore: 81,
+        yieldNum: 1.1,
+        categoryLabel: '株式・自動運転',
+        price: 1840,
+        change: 3.9,
+        marketCap: '1,120億円',
+        volume: '78.5万株',
+        yieldText: '1.1%',
+        unitLabel: '株',
+        companyInfo: {
+          code: '東証グロース 6624',
+          sector: '輸送用機器・レベル4自動運転バス',
+          ceo: '代表取締役社長 井上 翔',
+          founded: '2019年5月',
+          employees: '420名',
+          hpUrl: 'https://www.next-mobility-ir.example.jp',
+          hpTagline: '地方交通と物流のドライバー不足を解決する自動運転OS。',
+          per: '39.8倍',
+          pbr: '4.85倍',
+          roe: '13.2%',
+          equityRatio: '68.1%',
+          financials: {
+            period: '2026年3月期 第3四半期',
+            revenue: '142億円',
+            revenueGrowth: '+38.4%',
+            opProfit: '14.6億円',
+            opMargin: '10.3%',
+            netProfit: '9.8億円',
+            highlights: [
+              '全国19自治体の路線バス向けレベル4自動運転システムの商用導入が決定',
+              '月額サブスクリプション型の運行監視収益が全体の42%へ拡大'
+            ]
+          },
+          disclosures: [
+            { date: '2026/02/13', type: '業務提携', title: '大手鉄道グループとの自動運転シャトル共同展開に関する基本合意' }
+          ]
+        },
+        series: {
+          '1日': [1770, 1785, 1790, 1805, 1810, 1820, 1828, 1835, 1840],
+          '1週': [1710, 1730, 1745, 1765, 1780, 1800, 1815, 1828, 1840],
+          '1ヶ月': [1620, 1650, 1690, 1720, 1750, 1780, 1805, 1825, 1840],
+          '1年': [1280, 1360, 1440, 1520, 1600, 1680, 1740, 1795, 1840]
+        }
+      }
+    };
+
+    const VERTICAL_VIDEOS = [
+      {
+        id: 'v1',
+        creator: 'ネクストテック株式会社',
+        avatarText: 'NT',
+        avatarBg: 'bg-[#0F4C81] text-white',
+        badge: '企業公式IR',
+        isLive: true,
+        viewers: '3,420人視聴中',
+        category: 'ir',
+        popular: true,
+        following: true,
+        assetId: 'NEXT',
+        hpUrl: 'https://www.nexttech-ir.example.jp',
+        bgGradient: 'from-slate-900 via-[#0F4C81] to-slate-950',
+        presenterLabel: '代表取締役社長 ライブ登壇中',
+        title: 'Q3決算ライブ解説 & 社長Q&A：生成AI基盤の売上+42%成長の裏側',
+        slideSubtitle: '2026年3月期 第3四半期 決算説明LIVE',
+        likes: 1248,
+        liked: false,
+        comments: [
+          { user: 'タカシ', text: '営業利益率24%超えは強い！社長の直接解説ありがたい', badge: '株主' },
+          { user: 'ミキ＠積立', text: '来期の海外展開の進捗も聞きたいです！', badge: '' },
+          { user: 'ユウタ', text: 'この画面からそのまま1クリックで買えるの便利すぎ', badge: '資格済' }
+        ]
+      },
+      {
+        id: 'v2',
+        creator: 'ケンジ＠個人投資家ch',
+        avatarText: 'ケ',
+        avatarBg: 'bg-indigo-600 text-white',
+        badge: '認定配信者',
+        isLive: true,
+        viewers: '1,890人視聴中',
+        category: 'creator',
+        popular: true,
+        following: true,
+        assetId: 'NEXT',
+        hpUrl: 'https://www.nexttech-ir.example.jp',
+        bgGradient: 'from-slate-900 via-indigo-900 to-slate-950',
+        presenterLabel: 'リアルタイム銘柄分析ライブ',
+        title: '決算書を10分で噛み砕く！注目AI株と社債のリアル分析ライブ',
+        slideSubtitle: '初心者向け・決算書のかんたん分解図解',
+        likes: 892,
+        liked: false,
+        comments: [
+          { user: 'サトシ', text: '専門用語が噛み砕かれててめちゃくちゃ分かりやすい！', badge: '' },
+          { user: 'アヤカ', text: '公式IRの後にケンジさんの解説見るのがルーティンです', badge: '資格済' }
+        ]
+      },
+      {
+        id: 'v3',
+        creator: 'アニメ製作委員会RWA公式',
+        avatarText: 'IP',
+        avatarBg: 'bg-violet-600 text-white',
+        badge: '企業公式IR',
+        isLive: false,
+        viewers: '14.2万回再生',
+        category: 'ir',
+        popular: true,
+        following: false,
+        assetId: 'ANIME-RWA',
+        hpUrl: 'https://www.anime-rwa-official.example.jp',
+        bgGradient: 'from-slate-900 via-violet-900 to-fuchsia-950',
+        presenterLabel: '公式プロモーション映像',
+        title: '新作アニメIP収益分配トークン第2弾！1万円から製作パートナーに',
+        slideSubtitle: 'グローバル配信ロイヤリティ連動RWA',
+        likes: 3410,
+        liked: false,
+        comments: [
+          { user: 'ハルト', text: 'エンドロールに名前載るの熱すぎる！2口買いました', badge: '保有者' },
+          { user: 'リナ', text: '海外配信の売上が透明に分配されるの良いですね', badge: '' }
+        ]
+      },
+      {
+        id: 'v4',
+        creator: 'ミナトの不動産RWA研究室',
+        avatarText: 'ミ',
+        avatarBg: 'bg-emerald-600 text-white',
+        badge: '認定配信者',
+        isLive: true,
+        viewers: '945人視聴中',
+        category: 'creator',
+        popular: false,
+        following: false,
+        assetId: 'SHIBUYA-RE',
+        hpUrl: 'https://www.shibuya-square-rwa.example.jp',
+        bgGradient: 'from-slate-900 via-emerald-900 to-teal-950',
+        presenterLabel: '渋谷現地からライブ中継中',
+        title: '渋谷商業ビルRWAの利回り5.8%は買いか？現地レポート＆稼働率検証',
+        slideSubtitle: '渋谷駅徒歩3分・テナント稼働率98.4%の実態',
+        likes: 615,
+        liked: false,
+        comments: [
+          { user: 'コウジ', text: '現地まで行って確認してくれる配信者さん信頼できる', badge: '' },
+          { user: 'ナオミ', text: '5万円から渋谷のビル持てる時代になったか〜', badge: '資格済' }
+        ]
+      }
+    ];
+
+    const HORIZONTAL_VIDEOS = [
+      {
+        id: 'h1',
+        creator: 'ネクストテック株式会社 IR',
+        avatarText: 'NT',
+        avatarBg: 'bg-[#0F4C81] text-white',
+        badge: '企業公式IR',
+        isLive: true,
+        duration: 'LIVE',
+        views: '4,820人視聴中',
+        category: 'ir',
+        popular: true,
+        following: true,
+        featured: true,
+        assetId: 'NEXT',
+        thumbGradient: 'from-[#0F4C81] via-sky-800 to-slate-900',
+        thumbTag: '決算説明会 ノーカット生配信',
+        title: '【完全版】2026年3月期 Q3決算説明会 & 機関・個人投資家 合同質疑応答',
+        likes: 2140,
+        liked: false,
+        comments: [
+          { user: 'カズヤ', text: 'スライドが非常に見やすい。配当性向の引き上げ方針に期待！', badge: '株主' },
+          { user: 'ユイ', text: '個人投資家の質問にも社長が丁寧に答えていて好印象です', badge: '' }
+        ]
+      },
+      {
+        id: 'h2',
+        creator: 'エコパワー株式会社 IR',
+        avatarText: 'EP',
+        avatarBg: 'bg-teal-600 text-white',
+        badge: '企業公式IR',
+        isLive: false,
+        duration: '14:22',
+        views: '3.2万回再生',
+        category: 'ir',
+        popular: true,
+        following: false,
+        featured: false,
+        assetId: 'GREEN-BOND',
+        thumbGradient: 'from-emerald-700 via-teal-800 to-slate-900',
+        thumbTag: 'デジタル社債 徹底解説',
+        title: '年利3.4%固定グリーンボンドの仕組みと発電所リアルタイム稼働レポート',
+        likes: 980,
+        liked: false,
+        comments: [
+          { user: 'ショウタ', text: '安定利回りの枠でポートフォリオに組み込みました', badge: '保有者' }
+        ]
+      },
+      {
+        id: 'h3',
+        creator: 'ケンジ＠個人投資家ch',
+        avatarText: 'ケ',
+        avatarBg: 'bg-indigo-600 text-white',
+        badge: '認定配信者',
+        isLive: true,
+        duration: 'LIVE',
+        views: '2,150人視聴中',
+        category: 'creator',
+        popular: true,
+        following: true,
+        featured: false,
+        assetId: 'QUANTUM-AI',
+        thumbGradient: 'from-indigo-700 via-blue-900 to-slate-950',
+        thumbTag: 'AIクラウド銘柄 徹底比較',
+        title: 'GPUクラウド急成長！クオンタムクラウド vs ネクストテック決算比較LIVE',
+        likes: 1520,
+        liked: false,
+        comments: [
+          { user: 'ダイキ', text: '2社の利益率の違いが一発で理解できました！', badge: '資格済' }
+        ]
+      },
+      {
+        id: 'h4',
+        creator: 'スカイロボティクス IR',
+        avatarText: 'SR',
+        avatarBg: 'bg-sky-600 text-white',
+        badge: '企業公式IR',
+        isLive: false,
+        duration: '09:45',
+        views: '1.9万回再生',
+        category: 'ir',
+        popular: false,
+        following: false,
+        featured: false,
+        assetId: 'AERO-TECH',
+        thumbGradient: 'from-sky-700 via-slate-800 to-slate-950',
+        thumbTag: 'レベル4自律飛行 実証映像',
+        title: '四半期黒字化達成！全国28拠点のドローン物流ネットワーク現地映像',
+        likes: 740,
+        liked: false,
+        comments: [
+          { user: 'リョウ', text: '黒字転換のタイミングでしっかりIR出してくれるの安心感ある', badge: '' }
+        ]
+      },
+      {
+        id: 'h5',
+        creator: 'ミナトの不動産RWA研究室',
+        avatarText: 'ミ',
+        avatarBg: 'bg-emerald-600 text-white',
+        badge: '認定配信者',
+        isLive: false,
+        duration: '18:10',
+        views: '2.6万回再生',
+        category: 'creator',
+        popular: true,
+        following: false,
+        featured: false,
+        assetId: 'GINZA-RE',
+        thumbGradient: 'from-amber-700 via-slate-800 to-slate-950',
+        thumbTag: '銀座ホテルRWA 現地レビュー',
+        title: 'インバウンド稼働率94%！銀座ホテルRWAと渋谷商業ビルRWAの利回り比較',
+        likes: 1105,
+        liked: false,
+        comments: [
+          { user: 'マナ', text: '宿泊優待まで付くの知らなかった！詳細ありがたいです', badge: '' }
+        ]
+      }
+    ];
+
+    const MEDIA_ARTICLES = [
+      {
+        id: 'm1',
+        category: 'news',
+        categoryLabel: '速報',
+        tag: '#AI半導体・クラウド',
+        time: '1時間前',
+        title: 'ネクストテック、通期営業利益予想を171億円へ上方修正 生成AI基盤の法人契約が急拡大',
+        summary: '生成AI計算基盤を手掛けるネクストテックは12日、2026年3月期の連結営業利益予想を従来の145億円から171億円（前期比+48%）へ上方修正すると発表した。大手金融機関や製造業向けの大口導入が相次ぎ、期末配当の増配もあわせて公表した。',
+        body: [
+          'ネクストテックが発表した第3四半期累計決算は、売上高が前年同期比42.1%増の482億円、営業利益率が24.6%と過去最高水準を記録した。',
+          '特に法人向けAIクラウド契約社数が2,140社を突破し、継続課金型のストック収益比率が高まったことが利益率押し上げの主因となっている。',
+          '同社の佐藤健一社長はアプリ内の公式IRライブ配信にも登壇し、個人投資家からの質問に直接回答。ライブ視聴中の買い注文も急増し、リアルタイムIRと投資行動が直結する新たな動きが広がっている。'
+        ],
+        thumbGradient: 'from-slate-900 via-[#0F4C81] to-sky-700',
+        thumbBadge: '決算速報',
+        thumbLabel: 'NEXT TECH +42.1%',
+        assetId: 'NEXT'
+      },
+      {
+        id: 'm2',
+        category: 'rwa',
+        categoryLabel: 'RWA',
+        tag: '#アニメIP・トークン',
+        time: '3時間前',
+        title: 'アニメ製作委員会のRWA第2弾、海外配信ロイヤリティが計画比135% 分配金見通し引き上げ',
+        summary: '北米・アジア圏の大手動画配信サービス向けライセンス販売が好調に推移し、年率換算8.2%の収益分配が見込まれている。',
+        body: [
+          'ジャパンIPアセットマネジメントが組成した「アニメ製作委員会 IPトークン第2弾」について、第1期の運用速報レポートが公開された。',
+          '海外配信プラットフォームとのライセンス契約が当初計画を大きく上回り、1口1万円から参画できる個人投資家への分配原資が拡大している。',
+          'ファンが作品制作を応援しながら透明な収益分配を受けられる仕組みとして、若年層を中心に保有者が急増している。'
+        ],
+        thumbGradient: 'from-violet-900 via-fuchsia-800 to-indigo-900',
+        thumbBadge: 'RWA市場',
+        thumbLabel: 'IP TOKEN 8.2%',
+        assetId: 'ANIME-RWA'
+      },
+      {
+        id: 'm3',
+        category: 'ir',
+        categoryLabel: '企業IR',
+        tag: '#不動産ST・インバウンド',
+        time: '5時間前',
+        title: '渋谷・銀座の都心商業RWA、テナント稼働率98%超を維持 賃料改定でインカム収益拡大',
+        summary: 'インバウンド回復とオフィス回帰を背景に、都心一等地の不動産セキュリティトークンの分配実績が堅調に推移している。',
+        body: [
+          '渋谷スクエア商業ビルRWAおよび銀座ラグジュアリーホテルRWAの最新稼働状況が公表され、いずれも高水準の稼働率を維持していることが明らかになった。',
+          '商業フロアの賃料改定やホテル平均客室単価（ADR）の上昇により、インフレ耐性の高い実物資産としての注目度が高まっている。'
+        ],
+        thumbGradient: 'from-emerald-800 via-teal-800 to-slate-900',
+        thumbBadge: '不動産RWA',
+        thumbLabel: 'SHIBUYA 98.4%',
+        assetId: 'SHIBUYA-RE'
+      },
+      {
+        id: 'm4',
+        category: 'edu',
+        categoryLabel: '金融教育',
+        tag: '#デジタル社債・資産配分',
+        time: '8時間前',
+        title: '利回り3.4%固定のグリーンデジタル社債とは？株式・RWAとの分散ポートフォリオ入門',
+        summary: '値動きの大きい成長株と組み合わせることで、ポートフォリオ全体の安定性を高めるデジタル社債の活用法を解説。',
+        body: [
+          '再生可能エネルギーの発電収益を裏付けとしたグリーンボンド型デジタル社債は、年2回の固定利払いに加えて再エネポイント還元などの特典が付く点が特徴だ。',
+          '成長株（AI・ロボティクス）と高利回りRWA（IP・不動産）、安定社債を組み合わせるコア・サテライト戦略を初心者向けに解説する。'
+        ],
+        thumbGradient: 'from-teal-800 via-cyan-800 to-slate-900',
+        thumbBadge: '投資ガイド',
+        thumbLabel: 'GREEN BOND 3.4%',
+        assetId: 'GREEN-BOND'
+      }
+    ];
+
+    // コミュニティ（配信者が主宰し、フォロワーが参加するDiscord風グループデータ）
+    const COMMUNITY_SERVERS = [
+      {
+        id: 'srv1',
+        name: 'NextTech IR Community',
+        hostCreator: 'ネクストテック株式会社',
+        hostBadge: '企業公式IR（主宰）',
+        joined: true,
+        shortIcon: 'NT',
+        iconBg: 'bg-gradient-to-br from-[#0F4C81] to-sky-500 text-white',
+        bannerGradient: 'from-sky-600 via-[#0F4C81] to-indigo-700',
+        bannerTitle: 'NEXT TECH',
+        bannerSub: 'OFFICIAL IR COMMUNITY',
+        members: '2,727人',
+        verified: true,
+        unreadCount: 0,
+        hasUnreadDot: true,
+        categories: [
+          {
+            name: 'information',
+            channels: [
+              {
+                id: 'ch1',
+                type: 'text',
+                emoji: '🎈',
+                name: 'ようこそ',
+                unread: false,
+                messages: [
+                  { user: 'ネクストテックIR公式', badge: '公式', avatarBg: 'bg-[#0F4C81]', avatarText: 'NT', time: '今日 09:00', text: 'NextTech公式IRコミュニティへようこそ！決算速報や株主Q&A、リアルタイムLIVEの案内をここで配信しています。' },
+                  { user: 'タカシ', badge: '株主', avatarBg: 'bg-emerald-600', avatarText: 'タ', time: '今日 12:15', text: 'Q3決算ライブ最高でした！そのままアプリ内から買い増ししました🙌' }
+                ]
+              },
+              {
+                id: 'ch2',
+                type: 'announce',
+                emoji: '📢',
+                name: 'アナウンス',
+                unread: false,
+                messages: [
+                  { user: 'ネクストテックIR公式', badge: '公式', avatarBg: 'bg-[#0F4C81]', avatarText: 'NT', time: '今日 18:00', text: '【重要】通期営業利益予想の上方修正および期末増配に関する適時開示を公開しました。詳細は企業情報タブからご確認ください。' }
+                ]
+              },
+              {
+                id: 'ch3',
+                type: 'text',
+                emoji: '👤',
+                name: '自己紹介',
+                unread: false,
+                messages: [
+                  { user: 'ミキ＠積立', badge: '', avatarBg: 'bg-pink-600', avatarText: 'ミ', time: '昨日 20:10', text: 'AI銘柄と不動産RWAを中心に積立してます！よろしくお願いします✨' }
+                ]
+              }
+            ]
+          },
+          {
+            name: 'AI・決算分析 (IR)',
+            channels: [
+              {
+                id: 'ch4',
+                type: 'text',
+                emoji: '💬',
+                name: '決算・業績雑談',
+                unread: false,
+                messages: [
+                  { user: 'ケンジ＠認定配信者', badge: '認定', avatarBg: 'bg-indigo-600', avatarText: 'ケ', time: '今日 21:30', text: '営業利益率24.6%は予想を上回る水準ですね。法人契約社数の伸びが特に強いです。' },
+                  { user: 'ユウタ', badge: '資格済', avatarBg: 'bg-sky-600', avatarText: 'ユ', time: '今日 21:42', text: '来期の海外展開のコスト見通し、次回の社長LIVEで質問してみたいです！' }
+                ]
+              },
+              {
+                id: 'ch5',
+                type: 'text',
+                emoji: '🙋',
+                name: '社長への質問・相談',
+                unread: false,
+                messages: [
+                  { user: 'サトシ', badge: '株主', avatarBg: 'bg-amber-600', avatarText: 'サ', time: '今日 19:20', text: '株主優待やRWA連携の予定があればぜひ教えていただきたいです！' }
+                ]
+              },
+              {
+                id: 'ch6',
+                type: 'text',
+                emoji: '💻',
+                name: '分析レポート共有',
+                unread: true,
+                messages: [
+                  { user: 'アヤカ', badge: '資格済', avatarBg: 'bg-violet-600', avatarText: 'ア', time: '今日 22:05', text: 'AIクラウド3社のPER・成長率比較シートをまとめました📊' }
+                ]
+              }
+            ]
+          },
+          {
+            name: 'RWA・ポートフォリオ',
+            channels: [
+              {
+                id: 'ch7',
+                type: 'text',
+                emoji: '💬',
+                name: 'RWA雑談',
+                unread: false,
+                messages: [
+                  { user: 'ハルト', badge: '保有者', avatarBg: 'bg-violet-600', avatarText: 'ハ', time: '今日 20:50', text: 'アニメIPトークンとNEXT株のバランスで持ってます！' }
+                ]
+              },
+              {
+                id: 'ch8',
+                type: 'text',
+                emoji: '🙋',
+                name: '初心者質問・相談',
+                unread: false,
+                messages: [
+                  { user: 'リナ', badge: '', avatarBg: 'bg-teal-600', avatarText: 'リ', time: '今日 17:40', text: 'ウォレット連携して1クリック注文するのって手数料かかりますか？' }
+                ]
+              },
+              {
+                id: 'ch9',
+                type: 'text',
+                emoji: '🗾',
+                name: '日本株マーケット',
+                unread: false,
+                messages: [
+                  { user: 'コウジ', badge: '', avatarBg: 'bg-slate-600', avatarText: 'コ', time: '今日 15:10', text: '日経平均も堅調で半導体・AIセクターに資金が戻ってきてますね！' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'srv2',
+        name: 'アニメIP製作委員会 RWA',
+        hostCreator: 'アニメ製作委員会RWA公式',
+        hostBadge: '企業公式IR（主宰）',
+        joined: true,
+        shortIcon: 'IP',
+        iconBg: 'bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white',
+        bannerGradient: 'from-violet-600 via-fuchsia-600 to-indigo-700',
+        bannerTitle: 'ANIME IP RWA',
+        bannerSub: '制作パートナーズ公式',
+        members: '4,180人',
+        verified: true,
+        unreadCount: 0,
+        hasUnreadDot: true,
+        categories: [
+          {
+            name: 'information',
+            channels: [
+              {
+                id: 'a1',
+                type: 'text',
+                emoji: '🎈',
+                name: 'ようこそ・特典案内',
+                unread: false,
+                messages: [
+                  { user: '製作委員会公式', badge: '公式', avatarBg: 'bg-violet-600', avatarText: 'IP', time: '今日 10:00', text: '第2クール制作決定！保有者向けエンドロール記載フォームを受付中です🎬' }
+                ]
+              },
+              {
+                id: 'a2',
+                type: 'announce',
+                emoji: '📢',
+                name: '分配金・配信速報',
+                unread: true,
+                messages: [
+                  { user: '製作委員会公式', badge: '公式', avatarBg: 'bg-violet-600', avatarText: 'IP', time: '今日 16:30', text: '北米SVOD配信ライセンス収益が計画比135%を達成しました！' }
+                ]
+              }
+            ]
+          },
+          {
+            name: 'ファン・ホルダー交流',
+            channels: [
+              {
+                id: 'a3',
+                type: 'text',
+                emoji: '💬',
+                name: '本編感想・応援チャット',
+                unread: false,
+                messages: [
+                  { user: 'ハルト', badge: '保有者', avatarBg: 'bg-fuchsia-600', avatarText: 'ハ', time: '今日 22:15', text: '最新話の作画すごすぎた！応援で追加購入しました🔥' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'srv3',
+        name: 'ケンジの銘柄分析サロン',
+        hostCreator: 'ケンジ＠個人投資家ch',
+        hostBadge: '認定配信者（主宰）',
+        joined: true,
+        shortIcon: 'ケ',
+        iconBg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white',
+        bannerGradient: 'from-amber-500 via-orange-600 to-rose-600',
+        bannerTitle: 'KENJI LAB',
+        bannerSub: '認定配信者・決算研究',
+        members: '8,540人',
+        verified: true,
+        unreadCount: 742,
+        hasUnreadDot: true,
+        categories: [
+          {
+            name: 'information',
+            channels: [
+              {
+                id: 'k1',
+                type: 'announce',
+                emoji: '📢',
+                name: 'LIVE配信スケジュール',
+                unread: false,
+                messages: [
+                  { user: 'ケンジ＠認定配信者', badge: '認定', avatarBg: 'bg-indigo-600', avatarText: 'ケ', time: '今日 19:00', text: '今夜22時からAI銘柄＆不動産RWAの比較ライブやります！' }
+                ]
+              }
+            ]
+          },
+          {
+            name: '投資ディスカッション',
+            channels: [
+              {
+                id: 'k2',
+                type: 'text',
+                emoji: '💬',
+                name: '注目銘柄トーク',
+                unread: true,
+                messages: [
+                  { user: 'ダイキ', badge: '資格済', avatarBg: 'bg-blue-600', avatarText: 'ダ', time: '今日 22:20', text: 'クオンタムクラウドの増設投資ニュース見ましたか？' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'srv4',
+        name: '渋谷不動産RWAオーナーズ',
+        hostCreator: 'ミナトの不動産RWA研究室',
+        hostBadge: '認定配信者（主宰）',
+        joined: false,
+        shortIcon: 'RE',
+        iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-700 text-white',
+        bannerGradient: 'from-emerald-600 via-teal-600 to-cyan-700',
+        bannerTitle: 'SHIBUYA RWA',
+        bannerSub: '都心商業不動産ホルダー',
+        members: '1,390人',
+        verified: true,
+        unreadCount: 7,
+        hasUnreadDot: false,
+        categories: [
+          {
+            name: '物件レポート',
+            channels: [
+              {
+                id: 'r1',
+                type: 'text',
+                emoji: '🏢',
+                name: '稼働率・賃料レポート',
+                unread: false,
+                messages: [
+                  { user: 'ミナト＠不動産RWA', badge: '認定', avatarBg: 'bg-emerald-600', avatarText: 'ミ', time: '今日 14:00', text: '今月も稼働率98.4%キープ！週末の商業フロアめちゃくちゃ賑わってました。' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'srv5',
+        name: 'グリーン社債・ESG投資部',
+        hostCreator: 'エコパワー株式会社 IR',
+        hostBadge: '企業公式IR（主宰）',
+        joined: false,
+        shortIcon: 'EP',
+        iconBg: 'bg-gradient-to-br from-teal-500 to-cyan-700 text-white',
+        bannerGradient: 'from-teal-600 via-cyan-600 to-sky-700',
+        bannerTitle: 'ECO BOND',
+        bannerSub: 'インカム・安定運用',
+        members: '980人',
+        verified: false,
+        unreadCount: 193,
+        hasUnreadDot: true,
+        categories: [
+          {
+            name: '安定運用チャット',
+            channels: [
+              {
+                id: 'e1',
+                type: 'text',
+                emoji: '🌱',
+                name: '社債・利回り相談',
+                unread: false,
+                messages: [
+                  { user: 'カズヤ', badge: '', avatarBg: 'bg-teal-600', avatarText: 'カ', time: '昨日 21:00', text: '年利3.4%固定のデジタル社債、守りの資産にちょうどいいですね。' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'srv6',
+        name: 'ロボ・自動運転テック部',
+        hostCreator: 'スカイロボティクス IR',
+        hostBadge: '企業公式IR（主宰）',
+        joined: true,
+        shortIcon: 'SR',
+        iconBg: 'bg-gradient-to-br from-sky-500 to-blue-700 text-white',
+        bannerGradient: 'from-sky-600 via-blue-600 to-indigo-700',
+        bannerTitle: 'SKY ROBOTICS',
+        bannerSub: '次世代モビリティ研究',
+        members: '1,640人',
+        verified: true,
+        unreadCount: 2,
+        hasUnreadDot: false,
+        categories: [
+          {
+            name: 'テック速報',
+            channels: [
+              {
+                id: 's1',
+                type: 'text',
+                emoji: '🚁',
+                name: 'レベル4実証ニュース',
+                unread: false,
+                messages: [
+                  { user: 'リョウ', badge: '', avatarBg: 'bg-sky-600', avatarText: 'リ', time: '今日 11:30', text: '自治体導入28拠点突破はインパクト大きいですね！' }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. アプリ状態管理
+    // =========================================================================
+    const state = {
+      bottomTab: 'video',        // 'video' | 'media' | 'products' | 'community'
+      walletOpen: false,         // ウォレットオーバーレイ開閉状態
+      videoMode: 'horizontal',   // 'horizontal'（動画・デフォルト） | 'vertical'（LIVE）
+      videoFilter: 'all',        // 'all' | 'ir' | 'creator' | 'following' | 'popular'
+      activeVerticalIndex: 0,
+      activeLiveRoomId: null,    // LIVEタップ時のみ入る視聴ルーム
+      watchingHorizontalId: null,// 横動画タップ時のみ入る視聴画面
+      mediaTab: 'all',           // 'all' | 'news' | 'ir' | 'rwa' | 'edu'
+      productFilter: 'all',      // 'all' | 'ai' | 'ip' | 'realestate' | 'energy' | 'mobility'
+      productSort: 'popular',    // 'popular' | 'change' | 'yield'
+      community: {
+        serverId: 'srv1',
+        channelId: 'ch1',
+        viewingChat: false,
+        collapsedCategories: {}
+      },
+      chartRange: '1日',
+      tradeDraft: {
+        assetId: 'NEXT',
+        side: 'buy',             // 'buy' | 'sell'
+        orderType: 'market',     // 'market' | 'limit'
+        amount: 50000,
+        source: '証券API連携（メイン）'
+      },
+      wallet: {
+        cash: 1250000,
+        holdings: {
+          'NEXT': 50,
+          'ANIME-RWA': 5,
+          'SHIBUYA-RE': 2
+        },
+        history: [
+          { time: '今日 21:14', side: 'buy', assetId: 'NEXT', qty: 10, total: 42800, source: '証券API連携' },
+          { time: '昨日 18:30', side: 'buy', assetId: 'ANIME-RWA', qty: 2, total: 20000, source: '外部ウォレット' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. ユーティリティ関数
+    // =========================================================================
+    function formatYen(num) {
+      return '¥' + Math.round(num).toLocaleString('ja-JP');
+    }
+
+    function formatChange(val) {
+      return (val >= 0 ? '+' : '') + val.toFixed(1) + '%';
+    }
+
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {
+        console.warn('Lucide icon render skipped:', e);
+      }
+    }
+
+    function showToast(message, iconName = 'check-circle-2', theme = 'brand') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        brand: 'bg-[#0F4C81] text-white border-sky-400/30',
+        success: 'bg-emerald-600 text-white border-emerald-300/30',
+        dark: 'bg-slate-900/95 text-white border-white/15',
+        warn: 'bg-rose-600 text-white border-rose-300/30'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `animate-toast pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-2xl shadow-xl border text-xs font-bold ${styles[theme] || styles.brand}`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+
+      container.innerHTML = '';
+      container.appendChild(toast);
+      refreshIcons();
+
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.25s ease';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 260);
+      }, 2200);
+    }
+
+    function getFilteredVideos(list) {
+      if (state.videoFilter === 'all') return list;
+      if (state.videoFilter === 'ir') return list.filter(v => v.category === 'ir');
+      if (state.videoFilter === 'creator') return list.filter(v => v.category === 'creator');
+      if (state.videoFilter === 'following') return list.filter(v => v.following);
+      if (state.videoFilter === 'popular') return list.filter(v => v.popular);
+      return list;
+    }
+
+    function findStreamById(id) {
+      return VERTICAL_VIDEOS.find(v => v.id === id) || HORIZONTAL_VIDEOS.find(h => h.id === id) || null;
+    }
+
+    function getRelatedStreamsByAsset(assetId) {
+      const direct = [];
+      VERTICAL_VIDEOS.forEach(v => {
+        if (v.assetId === assetId) direct.push({ type: 'vertical', item: v });
+      });
+      HORIZONTAL_VIDEOS.forEach(h => {
+        if (h.assetId === assetId) direct.push({ type: 'horizontal', item: h });
+      });
+      if (direct.length > 0) return direct;
+
+      const targetSector = ASSETS[assetId] ? ASSETS[assetId].sector : 'ai';
+      const fallback = [];
+      VERTICAL_VIDEOS.forEach(v => {
+        if (ASSETS[v.assetId] && ASSETS[v.assetId].sector === targetSector) {
+          fallback.push({ type: 'vertical', item: v });
+        }
+      });
+      HORIZONTAL_VIDEOS.forEach(h => {
+        if (ASSETS[h.assetId] && ASSETS[h.assetId].sector === targetSector) {
+          fallback.push({ type: 'horizontal', item: h });
+        }
+      });
+      if (fallback.length > 0) return fallback.slice(0, 3);
+      return [
+        { type: 'vertical', item: VERTICAL_VIDEOS[0] },
+        { type: 'vertical', item: VERTICAL_VIDEOS[1] }
+      ];
+    }
+
+    function jumpToCreatorStream(type, id) {
+      closeModalSheet();
+      state.bottomTab = 'video';
+      updateBottomNavUI();
+
+      if (type === 'vertical') {
+        state.videoMode = 'vertical';
+        state.watchingHorizontalId = null;
+        const v = VERTICAL_VIDEOS.find(x => x.id === id);
+        renderApp();
+        if (v && v.isLive) {
+          openLiveRoom(v.id);
+        } else {
+          state.activeLiveRoomId = null;
+          document.getElementById('watch-overlay').classList.add('hidden');
+          const filtered = getFilteredVideos(VERTICAL_VIDEOS);
+          const idx = filtered.findIndex(x => x.id === id);
+          if (idx >= 0) {
+            const feed = document.getElementById('vertical-snap-feed');
+            if (feed) feed.scrollTo({ top: idx * feed.clientHeight, behavior: 'smooth' });
+          }
+        }
+      } else {
+        state.videoMode = 'horizontal';
+        state.activeLiveRoomId = null;
+        renderApp();
+        openHorizontalWatch(id);
+      }
+    }
+
+    function updateStatusBarTheme() {
+      const bar = document.getElementById('status-bar');
+      if (!bar) return;
+      const isDarkTop = !state.walletOpen && (
+        (state.bottomTab === 'video' && state.videoMode === 'vertical' && !state.watchingHorizontalId) ||
+        Boolean(state.activeLiveRoomId)
+      );
+      if (isDarkTop) {
+        bar.className = 'shrink-0 h-11 bg-slate-950 px-6 flex items-center justify-between text-[12px] font-semibold text-white z-30 transition-colors relative';
+      } else {
+        bar.className = 'shrink-0 h-11 bg-white px-6 flex items-center justify-between text-[12px] font-semibold text-slate-800 z-30 border-b border-slate-100 transition-colors relative';
+      }
+    }
+
+    // =========================================================================
+    // 4. ナビゲーション制御
+    // =========================================================================
+    function setVideoScrollChromeHidden(hidden) {
+      const topHeader = document.getElementById('horizontal-top-header');
+      const bottomNav = document.getElementById('bottom-nav');
+      if (topHeader) topHeader.classList.toggle('is-hidden', hidden);
+      if (bottomNav) bottomNav.classList.toggle('is-hidden', hidden);
+    }
+
+    function switchBottomTab(tab) {
+      setVideoScrollChromeHidden(false);
+      state.bottomTab = tab;
+      state.walletOpen = false;
+      state.watchingHorizontalId = null;
+      state.activeLiveRoomId = null;
+      const watchEl = document.getElementById('watch-overlay');
+      if (watchEl) watchEl.classList.add('hidden');
+      updateWalletOverlayUI();
+      updateBottomNavUI();
+      renderApp();
+    }
+
+    function toggleWalletOverlay() {
+      setVideoScrollChromeHidden(false);
+      state.walletOpen = !state.walletOpen;
+      if (state.walletOpen) {
+        renderWalletOverlay();
+      }
+      updateWalletOverlayUI();
+      updateBottomNavUI();
+      updateStatusBarTheme();
+    }
+
+    function updateWalletOverlayUI() {
+      const overlay = document.getElementById('wallet-overlay');
+      if (!overlay) return;
+      if (state.walletOpen) {
+        overlay.classList.remove('translate-y-full', 'pointer-events-none');
+        overlay.classList.add('translate-y-0', 'pointer-events-auto');
+      } else {
+        overlay.classList.remove('translate-y-0', 'pointer-events-auto');
+        overlay.classList.add('translate-y-full', 'pointer-events-none');
+      }
+    }
+
+    function renderWalletOverlay() {
+      const overlay = document.getElementById('wallet-overlay');
+      if (!overlay) return;
+      renderWalletTab(overlay);
+      refreshIcons();
+    }
+
+    function updateBottomNavUI() {
+      ['video', 'media', 'products', 'community', 'wallet'].forEach(t => {
+        const btn = document.getElementById('nav-' + t);
+        if (!btn) return;
+        const isActive = state.walletOpen ? (t === 'wallet') : (t === state.bottomTab);
+        if (isActive) {
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-[#0F4C81] bg-blue-50/70';
+          btn.querySelector('span').className = 'text-[10px] font-extrabold';
+        } else {
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-slate-400 hover:text-slate-600';
+          btn.querySelector('span').className = 'text-[10px] font-semibold';
+        }
+      });
+    }
+
+    function setVideoMode(mode) {
+      setVideoScrollChromeHidden(false);
+      state.videoMode = mode;
+      state.activeVerticalIndex = 0;
+      renderApp();
+    }
+
+    function setVideoFilter(filter) {
+      setVideoScrollChromeHidden(false);
+      state.videoFilter = filter;
+      state.activeVerticalIndex = 0;
+      renderApp();
+    }
+
+    function renderApp() {
+      updateStatusBarTheme();
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      if (state.bottomTab === 'video') {
+        renderVideoTab(container);
+      } else if (state.bottomTab === 'media') {
+        renderMediaTab(container);
+      } else if (state.bottomTab === 'products') {
+        renderProductsTab(container);
+      } else if (state.bottomTab === 'community') {
+        renderCommunityTab(container);
+      } else if (state.bottomTab === 'wallet') {
+        renderWalletTab(container);
+      }
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 5. TAB 1: 「動画」タブ（TikTok風 縦動画LIVE ＋ YouTube風 横動画グリッド）
+    // =========================================================================
+    function renderModeSegment(isDark) {
+      const isLive = state.videoMode === 'vertical';
+      if (isDark) {
+        return `
+          <div class="inline-flex items-center p-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 shrink-0">
+            <button onclick="setVideoMode('horizontal')"
+                    class="px-2.5 py-1 rounded-full text-[10px] font-extrabold transition-all ${
+                      !isLive ? 'bg-white text-slate-950 shadow-sm' : 'text-white/75 hover:text-white'
+                    }">
+              動画
+            </button>
+            <button onclick="setVideoMode('vertical')"
+                    class="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold transition-all ${
+                      isLive ? 'bg-white text-slate-950 shadow-sm' : 'text-white/75 hover:text-white'
+                    }">
+              <span class="w-1.5 h-1.5 rounded-full ${isLive ? 'bg-rose-500 animate-pulse' : 'bg-white/50'}"></span>
+              <span>LIVE</span>
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 border border-slate-200/90 shrink-0">
+          <button onclick="setVideoMode('horizontal')"
+                  class="px-2.5 py-1 rounded-full text-[10px] font-extrabold transition-all ${
+                    !isLive ? 'bg-[#0F4C81] text-white shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                  }">
+            動画
+          </button>
+          <button onclick="setVideoMode('vertical')"
+                  class="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold transition-all ${
+                    isLive ? 'bg-[#0F4C81] text-white shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                  }">
+            <span class="w-1.5 h-1.5 rounded-full ${isLive ? 'bg-rose-400 animate-pulse' : 'bg-rose-500'}"></span>
+            <span>LIVE</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderVideoTab(container) {
+      const filters = [
+        { id: 'all', label: 'おすすめ' },
+        { id: 'ir', label: '企業IR' },
+        { id: 'creator', label: '配信者' },
+        { id: 'following', label: 'フォロー中' },
+        { id: 'popular', label: '人気' }
+      ];
+
+      if (state.videoMode === 'vertical') {
+        const list = getFilteredVideos(VERTICAL_VIDEOS);
+        const slidesHTML = list.length === 0
+          ? `<div class="h-full flex flex-col items-center justify-center text-white/75 p-6 text-center gap-3 bg-slate-950">
+               <i data-lucide="video-off" class="w-10 h-10 text-white/40"></i>
+               <p class="text-xs font-bold">該当する配信がありません</p>
+               <button onclick="setVideoFilter('all')" class="px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-extrabold">すべて表示</button>
+             </div>`
+          : list.map((v) => {
+              const asset = ASSETS[v.assetId];
+              const isUp = asset.change >= 0;
+              return `
+                <section class="snap-slide relative w-full h-full shrink-0 bg-gradient-to-b ${v.bgGradient} overflow-hidden flex flex-col justify-between">
+                  <!-- 背景ダミー映像演出 -->
+                  <div class="absolute inset-0 live-bg-motion pointer-events-none">
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_28%,rgba(255,255,255,0.16),transparent_52%)]"></div>
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_65%,rgba(56,189,248,0.16),transparent_55%)]"></div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/85"></div>
+                  </div>
+
+                  <!-- 中央のダミーLIVE / 動画ステージ（タップでLIVE視聴ルームへ） -->
+                  <div onclick="${v.isLive ? `openLiveRoom('${v.id}')` : `showToast('ショート動画を再生中（デモ）', 'play', 'dark')`}"
+                       class="relative z-10 flex-1 flex flex-col items-center justify-center px-8 pt-16 pb-4 text-center cursor-pointer">
+                    ${v.isLive ? `
+                      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600/90 text-white text-[10px] font-extrabold shadow-lg mb-3">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                        <span>LIVE • ${v.viewers}</span>
+                      </div>
+                    ` : `
+                      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[10px] font-bold mb-3">
+                        <i data-lucide="play" class="w-3 h-3 fill-current"></i>
+                        <span>ショート動画 • ${v.viewers}</span>
+                      </div>
+                    `}
+
+                    <!-- 配信者アバター＆音声波形 -->
+                    <div class="relative ${v.isLive ? 'live-ring' : ''} mb-4">
+                      <div class="w-20 h-20 rounded-full ${v.avatarBg} border-2 border-white/80 shadow-2xl flex items-center justify-center text-2xl font-extrabold">
+                        ${v.avatarText}
+                      </div>
+                    </div>
+
+                    <div class="text-[11px] font-bold text-sky-200 tracking-wide mb-1">${v.presenterLabel}</div>
+                    <div class="text-sm font-extrabold text-white/95 leading-snug max-w-[240px] drop-shadow">${v.slideSubtitle}</div>
+
+                    ${v.isLive ? `
+                      <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white text-[11px] font-extrabold shadow-lg transition-colors">
+                        <div class="flex items-end gap-0.5 h-3">
+                          <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full"></span>
+                          <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full" style="animation-delay:0.2s"></span>
+                          <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full" style="animation-delay:0.4s"></span>
+                        </div>
+                        <span>タップしてLIVEを見る（コメント参加）</span>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <!-- 右端縦列アクションバー（TikTok風＋企業情報・チャート・売買） -->
+                  <div class="absolute right-2.5 bottom-4 z-20 flex flex-col items-center gap-2.5">
+                    <!-- 企業・配信者アイコン（タップで公式HPへ遷移） -->
+                    <button onclick="openCompanyHP('${v.assetId}')" title="公式HPを開く"
+                            class="relative flex flex-col items-center group">
+                      <div class="w-11 h-11 rounded-full ${v.avatarBg} border-2 border-white shadow-lg flex items-center justify-center text-xs font-extrabold group-active:scale-95 transition-transform">
+                        ${v.avatarText}
+                      </div>
+                      <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white text-[#0F4C81] shadow flex items-center justify-center">
+                        <i data-lucide="external-link" class="w-2.5 h-2.5"></i>
+                      </span>
+                      <span class="text-[9px] font-bold text-white/90 mt-1 drop-shadow">公式HP</span>
+                    </button>
+
+                    <!-- 独立フォローボタン -->
+                    <button onclick="toggleFollow('${v.id}')" class="flex flex-col items-center">
+                      <div class="w-9 h-9 rounded-full ${v.following ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'} shadow-lg flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="${v.following ? 'check' : 'plus'}" class="w-4 h-4 stroke-[3]"></i>
+                      </div>
+                      <span class="text-[9px] font-bold text-white mt-0.5 drop-shadow">${v.following ? '済' : 'フォロー'}</span>
+                    </button>
+
+                    <!-- いいね👍 -->
+                    <button onclick="toggleLike('${v.id}')" class="flex flex-col items-center">
+                      <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/15 flex items-center justify-center active:scale-90 transition-transform ${v.liked ? 'text-sky-400' : 'text-white'}">
+                        <i data-lucide="thumbs-up" class="w-4 h-4 ${v.liked ? 'fill-current' : ''}"></i>
+                      </div>
+                      <span class="text-[9px] font-num font-bold text-white mt-0.5 drop-shadow">${v.likes.toLocaleString()}</span>
+                    </button>
+
+                    <!-- コメント（LIVEは視聴ルームへ / 動画はボトムシートへ） -->
+                    <button onclick="${v.isLive ? `openLiveRoom('${v.id}')` : `openCommentsModal('${v.id}')`}" class="flex flex-col items-center">
+                      <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-white flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                      </div>
+                      <span class="text-[9px] font-num font-bold text-white mt-0.5 drop-shadow">${v.comments.length}</span>
+                    </button>
+
+                    <!-- 企業情報 -->
+                    <button onclick="openCompanyInfoModal('${v.assetId}')" class="flex flex-col items-center">
+                      <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-white flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>
+                      </div>
+                      <span class="text-[9px] font-bold text-white mt-0.5 drop-shadow">企業情報</span>
+                    </button>
+
+                    <!-- チャート -->
+                    <button onclick="openChartModal('${v.assetId}')" class="flex flex-col items-center">
+                      <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-sky-300 flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="line-chart" class="w-4 h-4"></i>
+                      </div>
+                      <span class="text-[9px] font-bold text-white mt-0.5 drop-shadow">チャート</span>
+                    </button>
+
+                    <!-- 1クリック売買 -->
+                    <button onclick="openTradeModal('${v.assetId}', 'buy')" class="flex flex-col items-center">
+                      <div class="w-10 h-10 rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="zap" class="w-5 h-5 fill-current"></i>
+                      </div>
+                      <span class="text-[9px] font-extrabold text-emerald-300 mt-0.5 drop-shadow">売買</span>
+                    </button>
+
+                    <!-- 共有 -->
+                    <button onclick="shareStream('${v.id}')" class="flex flex-col items-center">
+                      <div class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-white flex items-center justify-center active:scale-90 transition-transform">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                      </div>
+                      <span class="text-[9px] font-bold text-white/90 mt-0.5 drop-shadow">共有</span>
+                    </button>
+                  </div>
+
+                  <!-- 左下オーバーレイ（最小限の銘柄ピル・配信者名＋横フォロー・タイトル） -->
+                  <div class="relative z-10 px-3.5 pb-4 pr-16 space-y-2 pointer-events-auto">
+                    <button onclick="openChartModal('${v.assetId}')"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white">
+                      <span class="text-[10px] font-extrabold">${asset.shortName}</span>
+                      <span class="text-[11px] font-num font-extrabold">${formatYen(asset.price)}</span>
+                      <span class="text-[10px] font-num font-extrabold ${isUp ? 'text-emerald-400' : 'text-rose-400'}">${formatChange(asset.change)}</span>
+                    </button>
+
+                    <div class="flex items-center flex-wrap gap-1.5">
+                      <span class="text-[13px] font-extrabold text-white drop-shadow">${v.creator}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-sky-500/30 border border-sky-300/40 text-[9px] font-bold text-sky-100">${v.badge}</span>
+                      <button onclick="toggleFollow('${v.id}')"
+                              class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition-colors ${
+                                v.following
+                                  ? 'bg-white/20 text-white border border-white/30'
+                                  : 'bg-white text-slate-900'
+                              }">
+                        ${v.following ? 'フォロー中' : 'フォロー'}
+                      </button>
+                    </div>
+
+                    <p class="text-xs text-white/90 leading-snug line-clamp-2 drop-shadow">${v.title}</p>
+                  </div>
+                </section>
+              `;
+            }).join('');
+
+        container.innerHTML = `
+          <div class="relative flex-1 min-h-0 bg-slate-950 overflow-hidden">
+            <!-- 最前面・透過オーバーレイ上部タブ（TikTok風） -->
+            <div class="absolute inset-x-0 top-0 z-30 pt-2.5 pb-4 px-2.5 bg-gradient-to-b from-black/75 via-black/35 to-transparent flex items-center gap-2">
+              ${renderModeSegment(true)}
+              <div class="flex-1 min-w-0 flex items-center gap-3 overflow-x-auto no-scrollbar px-1">
+                ${filters.map(f => {
+                  const active = state.videoFilter === f.id;
+                  return `
+                    <button onclick="setVideoFilter('${f.id}')"
+                            class="relative shrink-0 py-1 text-xs transition-colors ${
+                              active ? 'font-extrabold text-white' : 'font-semibold text-white/70 hover:text-white'
+                            }">
+                      <span>${f.label}</span>
+                      ${active ? '<span class="absolute left-1/2 -translate-x-1/2 -bottom-0.5 w-5 h-0.5 rounded-full bg-white"></span>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <button onclick="showToast('銘柄・配信者・IRキーワードで検索できます（デモ）', 'search', 'dark')"
+                      class="w-7 h-7 rounded-full bg-black/30 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- 縦スワイプ（スナップ）フィード -->
+            <div id="vertical-snap-feed" class="snap-container h-full w-full overflow-y-scroll no-scrollbar">
+              ${slidesHTML}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 横動画（YouTube風：隙間を最小化したエッジ・トゥ・エッジ＋2列グリッド）
+      const hList = getFilteredVideos(HORIZONTAL_VIDEOS);
+      const featured = hList.find(v => v.featured) || hList[0] || null;
+      const gridItems = featured ? hList.filter(v => v.id !== featured.id) : [];
+
+      container.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-white overflow-hidden">
+          <!-- 上部ヘッダー（スクロール時に上へ引っ込む） -->
+          <div id="horizontal-top-header" class="chrome-header shrink-0 bg-white border-b border-slate-200 overflow-hidden">
+            <div class="px-3 pt-2 pb-1.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                ${renderModeSegment(false)}
+                <button onclick="showToast('動画・決算説明会を検索できます（デモ）', 'search', 'brand')"
+                        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                ${filters.map(f => `
+                  <button onclick="setVideoFilter('${f.id}')"
+                          class="shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                            state.videoFilter === f.id
+                              ? 'bg-[#0F4C81] text-white'
+                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          }">
+                    ${f.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 横動画一覧（YouTube風に動画間の隙間を最小化） -->
+          <div id="horizontal-video-scroll" class="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-slate-100 space-y-1">
+            ${!featured ? `
+              <div class="bg-white p-6 text-center space-y-2">
+                <p class="text-xs font-bold text-slate-500">該当する動画がありません</p>
+                <button onclick="setVideoFilter('all')" class="px-4 py-1.5 rounded-full bg-[#0F4C81] text-white text-xs font-bold">すべて表示</button>
+              </div>
+            ` : `
+              <!-- 人気の注目枠（フル幅・隙間極小） -->
+              <article onclick="openHorizontalWatch('${featured.id}')"
+                       class="bg-white active:opacity-95 transition-opacity cursor-pointer">
+                <div class="relative aspect-video bg-gradient-to-br ${featured.thumbGradient} p-2.5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    ${featured.isLive ? `
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>LIVE
+                      </span>
+                    ` : `
+                      <span class="px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-num font-bold">${featured.duration}</span>
+                    `}
+                    <span class="px-2 py-0.5 rounded bg-black/50 backdrop-blur-sm text-white text-[10px] font-bold">${ASSETS[featured.assetId].shortName} ${formatChange(ASSETS[featured.assetId].change)}</span>
+                  </div>
+                  <div class="text-center">
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[11px] font-extrabold">${featured.thumbTag}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] text-white/85 font-semibold">
+                    <span>${featured.views}</span>
+                    ${featured.isLive ? `
+                      <div class="flex items-end gap-0.5 h-3">
+                        <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full"></span>
+                        <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full" style="animation-delay:0.2s"></span>
+                        <span class="audio-bar w-0.5 h-full bg-rose-400 rounded-full" style="animation-delay:0.4s"></span>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+                <div class="px-2.5 py-2 flex items-start gap-2">
+                  <div class="w-8 h-8 rounded-full ${featured.avatarBg} font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                    ${featured.avatarText}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug line-clamp-2">${featured.title}</h3>
+                    <div class="text-[10px] text-slate-500 mt-0.5">${featured.creator} • ${featured.views}</div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- 2列ビジュアルグリッド（カード間・左右の隙間を最小化） -->
+              <section class="bg-white pt-1.5 pb-2">
+                <div class="flex items-center justify-between px-2.5 pb-1.5">
+                  <h2 class="text-xs font-extrabold text-slate-900">おすすめ動画・LIVE</h2>
+                </div>
+                <div class="grid grid-cols-2 gap-1 px-0.5">
+                  ${gridItems.map(item => {
+                    const asset = ASSETS[item.assetId];
+                    const isUp = asset.change >= 0;
+                    return `
+                      <article onclick="openHorizontalWatch('${item.id}')"
+                               class="bg-white border border-slate-100 rounded-md overflow-hidden active:opacity-90 transition-opacity cursor-pointer flex flex-col">
+                        <div class="relative aspect-video bg-gradient-to-br ${item.thumbGradient} p-1.5 flex flex-col justify-between">
+                          <div class="flex items-center justify-between">
+                            ${item.isLive ? `
+                              <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold">
+                                <span class="w-1 h-1 rounded-full bg-white animate-pulse"></span>LIVE
+                              </span>
+                            ` : `
+                              <span class="px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-num font-bold">${item.duration}</span>
+                            `}
+                            <span class="text-[9px] font-num font-extrabold px-1 py-0.5 rounded bg-black/55 ${isUp ? 'text-emerald-300' : 'text-rose-300'}">${formatChange(asset.change)}</span>
+                          </div>
+                          <div class="text-[10px] font-extrabold text-white/95 line-clamp-1 drop-shadow">${item.thumbTag}</div>
+                        </div>
+                        <div class="px-1.5 py-1.5 flex-1 flex flex-col justify-between gap-1">
+                          <h3 class="text-[11px] font-extrabold text-slate-900 leading-tight line-clamp-2">${item.title}</h3>
+                          <div class="flex items-center gap-1">
+                            <div class="w-4 h-4 rounded-full ${item.avatarBg} text-[8px] font-extrabold flex items-center justify-center shrink-0">${item.avatarText}</div>
+                            <span class="text-[10px] text-slate-500 truncate">${item.creator}</span>
+                          </div>
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+            `}
+          </div>
+        </div>
+      `;
+
+      // スクロール連動：下スクロールで上部タブ・下部タブを引っ込め、上スクロールで再表示
+      const scrollEl = document.getElementById('horizontal-video-scroll');
+      if (scrollEl) {
+        let lastScrollTop = 0;
+        let isHidden = false;
+        scrollEl.addEventListener('scroll', () => {
+          const currentTop = scrollEl.scrollTop;
+          if (currentTop <= 12) {
+            if (isHidden) {
+              isHidden = false;
+              setVideoScrollChromeHidden(false);
+            }
+          } else if (currentTop > lastScrollTop + 6 && currentTop > 20) {
+            if (!isHidden) {
+              isHidden = true;
+              setVideoScrollChromeHidden(true);
+            }
+          } else if (currentTop < lastScrollTop - 6) {
+            if (isHidden) {
+              isHidden = false;
+              setVideoScrollChromeHidden(false);
+            }
+          }
+          lastScrollTop = Math.max(0, currentTop);
+        }, { passive: true });
+      }
+    }
+
+    // =========================================================================
+    // 6. LIVE視聴ルーム / 横動画視聴画面 / いいね・フォロー・コメント
+    // =========================================================================
+    function openLiveRoom(id) {
+      setVideoScrollChromeHidden(false);
+      state.activeLiveRoomId = id;
+      state.watchingHorizontalId = null;
+      updateStatusBarTheme();
+      renderLiveRoom();
+    }
+
+    function closeLiveRoom() {
+      state.activeLiveRoomId = null;
+      const el = document.getElementById('watch-overlay');
+      if (el) el.classList.add('hidden');
+      updateStatusBarTheme();
+      renderApp();
+    }
+
+    function renderLiveRoom() {
+      const v = VERTICAL_VIDEOS.find(x => x.id === state.activeLiveRoomId);
+      const overlay = document.getElementById('watch-overlay');
+      if (!v || !overlay) return;
+
+      const asset = ASSETS[v.assetId];
+      const isUp = asset.change >= 0;
+
+      overlay.classList.remove('hidden');
+      overlay.innerHTML = `
+        <div class="relative flex-1 min-h-0 bg-gradient-to-b ${v.bgGradient} text-white flex flex-col justify-between overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/85 pointer-events-none"></div>
+
+          <!-- 上部ヘッダー（配信者情報＋HPリンク＋フォロー＋閉じる） -->
+          <div class="relative z-20 p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0 bg-black/45 backdrop-blur-md border border-white/15 rounded-full pl-1.5 pr-2.5 py-1">
+              <button onclick="openCompanyHP('${v.assetId}')" class="relative shrink-0">
+                <div class="w-8 h-8 rounded-full ${v.avatarBg} text-[11px] font-extrabold flex items-center justify-center border border-white/70">${v.avatarText}</div>
+              </button>
+              <div class="min-w-0 leading-tight">
+                <div class="text-[11px] font-extrabold truncate">${v.creator}</div>
+                <div class="text-[9px] text-rose-300 font-bold">● ${v.viewers}</div>
+              </div>
+              <button onclick="toggleFollow('${v.id}')"
+                      class="ml-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 ${
+                        v.following ? 'bg-white/20 text-white' : 'bg-rose-500 text-white'
+                      }">
+                ${v.following ? '済' : 'フォロー'}
+              </button>
+            </div>
+            <button onclick="closeLiveRoom()"
+                    class="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- 中央LIVEビジュアル -->
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 text-center pointer-events-none">
+            <div class="relative live-ring mb-3">
+              <div class="w-16 h-16 rounded-full ${v.avatarBg} border-2 border-white/80 flex items-center justify-center text-xl font-extrabold shadow-xl">
+                ${v.avatarText}
+              </div>
+            </div>
+            <div class="text-xs font-extrabold text-white/95 drop-shadow max-w-[240px]">${v.slideSubtitle}</div>
+            <button onclick="openChartModal('${v.assetId}')"
+                    class="pointer-events-auto mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-xs">
+              <span class="font-extrabold">${asset.shortName}</span>
+              <span class="font-num font-extrabold">${formatYen(asset.price)}</span>
+              <span class="font-num font-extrabold ${isUp ? 'text-emerald-400' : 'text-rose-400'}">${formatChange(asset.change)}</span>
+            </button>
+          </div>
+
+          <!-- 右端アクション縦列 -->
+          <div class="absolute right-2.5 bottom-20 z-20 flex flex-col items-center gap-2.5">
+            <button onclick="toggleLike('${v.id}')" class="flex flex-col items-center">
+              <div class="w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center ${v.liked ? 'text-sky-400' : 'text-white'}">
+                <i data-lucide="thumbs-up" class="w-4 h-4 ${v.liked ? 'fill-current' : ''}"></i>
+              </div>
+              <span class="text-[9px] font-num font-bold mt-0.5">${v.likes.toLocaleString()}</span>
+            </button>
+            <button onclick="openCompanyInfoModal('${v.assetId}')" class="flex flex-col items-center">
+              <div class="w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white flex items-center justify-center">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[9px] font-bold mt-0.5">企業情報</span>
+            </button>
+            <button onclick="openChartModal('${v.assetId}')" class="flex flex-col items-center">
+              <div class="w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-sky-300 flex items-center justify-center">
+                <i data-lucide="line-chart" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[9px] font-bold mt-0.5">チャート</span>
+            </button>
+            <button onclick="openTradeModal('${v.assetId}', 'buy')" class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-emerald-500 text-white shadow-lg flex items-center justify-center">
+                <i data-lucide="zap" class="w-5 h-5 fill-current"></i>
+              </div>
+              <span class="text-[9px] font-extrabold text-emerald-300 mt-0.5">売買</span>
+            </button>
+            <button onclick="shareStream('${v.id}')" class="flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white flex items-center justify-center">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              </div>
+              <span class="text-[9px] font-bold mt-0.5">共有</span>
+            </button>
+          </div>
+
+          <!-- リアルタイムコメント欄＋下部入力バー -->
+          <div class="relative z-20 px-3 pb-3 space-y-2">
+            <div id="live-room-comments" class="max-h-36 overflow-y-auto no-scrollbar pr-14 space-y-1.5">
+              ${v.comments.map(c => `
+                <div class="inline-block max-w-full bg-black/45 backdrop-blur-md border border-white/10 rounded-2xl px-2.5 py-1.5 text-[11px] leading-snug">
+                  <span class="font-extrabold text-sky-300 mr-1">${c.user}</span>
+                  ${c.badge ? `<span class="px-1 py-0.2 rounded bg-white/20 text-[9px] font-bold mr-1">${c.badge}</span>` : ''}
+                  <span class="text-white/95">${c.text}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <form onsubmit="submitLiveComment(event, '${v.id}')" class="flex items-center gap-2">
+              <input id="live-comment-input" type="text" placeholder="LIVEにコメントを送信..."
+                     class="flex-1 bg-black/50 backdrop-blur-md border border-white/25 rounded-full px-3.5 py-2 text-xs text-white placeholder-white/60 focus:outline-none focus:border-white" />
+              <button type="submit"
+                      class="w-9 h-9 rounded-full bg-[#0F4C81] hover:bg-sky-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+      refreshIcons();
+      const listEl = document.getElementById('live-room-comments');
+      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function submitLiveComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById('live-comment-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const v = VERTICAL_VIDEOS.find(x => x.id === id);
+      if (!v) return;
+      v.comments.push({ user: 'あなた', text, badge: '視聴中' });
+      renderLiveRoom();
+    }
+
+    function openHorizontalWatch(id) {
+      setVideoScrollChromeHidden(false);
+      state.watchingHorizontalId = id;
+      state.activeLiveRoomId = null;
+      updateStatusBarTheme();
+      renderHorizontalWatch();
+    }
+
+    function closeHorizontalWatch() {
+      state.watchingHorizontalId = null;
+      const el = document.getElementById('watch-overlay');
+      if (el) el.classList.add('hidden');
+      updateStatusBarTheme();
+      renderApp();
+    }
+
+    function renderHorizontalWatch() {
+      const h = HORIZONTAL_VIDEOS.find(x => x.id === state.watchingHorizontalId);
+      const overlay = document.getElementById('watch-overlay');
+      if (!h || !overlay) return;
+
+      const asset = ASSETS[h.assetId];
+      const isUp = asset.change >= 0;
+
+      overlay.classList.remove('hidden');
+      overlay.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-white overflow-hidden">
+          <!-- 横動画プレイヤー領域 -->
+          <div class="relative shrink-0 aspect-video bg-gradient-to-br ${h.thumbGradient} p-3 flex flex-col justify-between text-white">
+            <div class="flex items-center justify-between">
+              <button onclick="closeHorizontalWatch()"
+                      class="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md flex items-center justify-center text-white">
+                <i data-lucide="chevron-down" class="w-5 h-5"></i>
+              </button>
+              <span class="px-2.5 py-0.5 rounded-full bg-black/50 text-[10px] font-bold">
+                ${h.isLive ? '● LIVE配信中' : h.duration}
+              </span>
+            </div>
+            <div class="text-center">
+              <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-extrabold">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                <span>${h.thumbTag}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-white/85">
+              <span>${h.views}</span>
+              <span class="font-num font-bold">${asset.shortName} ${formatYen(asset.price)} (${formatChange(asset.change)})</span>
+            </div>
+          </div>
+
+          <!-- 動画詳細・アクション・コメント -->
+          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3.5 space-y-3.5">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900 leading-snug">${h.title}</h2>
+              <div class="text-[11px] text-slate-500 mt-1">${h.views}</div>
+            </div>
+
+            <!-- 配信者行（アイコンで公式HP＋横にフォロー） -->
+            <div class="flex items-center justify-between gap-2 py-2 border-y border-slate-100">
+              <button onclick="openCompanyHP('${h.assetId}')" class="flex items-center gap-2.5 min-w-0 text-left">
+                <div class="relative w-10 h-10 rounded-full ${h.avatarBg} font-extrabold text-xs flex items-center justify-center shrink-0">
+                  ${h.avatarText}
+                  <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-white border border-slate-200 text-[#0F4C81] flex items-center justify-center">
+                    <i data-lucide="external-link" class="w-2.5 h-2.5"></i>
+                  </span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-slate-900 truncate">${h.creator}</div>
+                  <div class="text-[10px] font-bold text-[#0F4C81]">${h.badge} • タップで公式HP</div>
+                </div>
+              </button>
+              <button onclick="toggleFollow('${h.id}')"
+                      class="px-3.5 py-1.5 rounded-full text-xs font-extrabold shrink-0 ${
+                        h.following ? 'bg-slate-100 text-slate-700' : 'bg-[#0F4C81] text-white'
+                      }">
+                ${h.following ? 'フォロー中' : 'フォロー'}
+              </button>
+            </div>
+
+            <!-- アクションボタン列 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button onclick="toggleLike('${h.id}')"
+                      class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border ${
+                        h.liked ? 'bg-blue-50 border-[#0F4C81] text-[#0F4C81]' : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }">
+                <i data-lucide="thumbs-up" class="w-3.5 h-3.5 ${h.liked ? 'fill-current' : ''}"></i>
+                <span class="font-num">${h.likes.toLocaleString()}</span>
+              </button>
+              <button onclick="openCompanyInfoModal('${h.assetId}')"
+                      class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+                <i data-lucide="building-2" class="w-3.5 h-3.5 text-[#0F4C81]"></i>企業情報
+              </button>
+              <button onclick="openChartModal('${h.assetId}')"
+                      class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-50 border border-blue-100 text-[#0F4C81]">
+                <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>チャート
+              </button>
+              <button onclick="openTradeModal('${h.assetId}', 'buy')"
+                      class="shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-xs">
+                <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i>売買
+              </button>
+              <button onclick="shareStream('${h.id}')"
+                      class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>共有
+              </button>
+            </div>
+
+            <!-- 関連銘柄カード -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold text-[#0F4C81]">${asset.categoryLabel}</div>
+                <div class="text-xs font-extrabold text-slate-900 truncate">${asset.name}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-num font-extrabold text-slate-900">${formatYen(asset.price)}</div>
+                <div class="text-[10px] font-num font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}">${formatChange(asset.change)}</div>
+              </div>
+            </div>
+
+            <!-- コメント一覧 -->
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-slate-800">コメント (${h.comments.length})</div>
+              <div class="space-y-2">
+                ${h.comments.map(c => `
+                  <div class="bg-slate-50 rounded-xl p-2.5 text-xs space-y-0.5">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-extrabold text-slate-800">${c.user}</span>
+                      ${c.badge ? `<span class="px-1.5 py-0.2 rounded bg-blue-50 text-[#0F4C81] text-[9px] font-bold">${c.badge}</span>` : ''}
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">${c.text}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 下部コメント入力バー -->
+          <form onsubmit="submitHorizontalComment(event, '${h.id}')"
+                class="shrink-0 p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+            <input id="h-comment-input" type="text" placeholder="コメントを追加..."
+                   class="flex-1 bg-slate-100 rounded-full px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0F4C81]" />
+            <button type="submit"
+                    class="w-8 h-8 rounded-full bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </form>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function submitHorizontalComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById('h-comment-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const h = HORIZONTAL_VIDEOS.find(x => x.id === id);
+      if (!h) return;
+      h.comments.unshift({ user: 'あなた', text, badge: 'フォロワー' });
+      renderHorizontalWatch();
+    }
+
+    function toggleLike(id) {
+      const s = findStreamById(id);
+      if (!s) return;
+      s.liked = !s.liked;
+      s.likes += s.liked ? 1 : -1;
+      if (state.activeLiveRoomId === id) {
+        renderLiveRoom();
+      } else if (state.watchingHorizontalId === id) {
+        renderHorizontalWatch();
+      } else {
+        renderApp();
+      }
+    }
+
+    function toggleFollow(id) {
+      const s = findStreamById(id);
+      if (!s) return;
+      s.following = !s.following;
+      showToast(
+        s.following ? `${s.creator} をフォローしました` : `${s.creator} のフォローを解除しました`,
+        s.following ? 'user-check' : 'user-minus',
+        s.following ? 'success' : 'dark'
+      );
+      if (state.activeLiveRoomId === id) {
+        renderLiveRoom();
+      } else if (state.watchingHorizontalId === id) {
+        renderHorizontalWatch();
+      } else {
+        renderApp();
+      }
+    }
+
+    function shareStream(id) {
+      const s = findStreamById(id);
+      showToast(`${s ? s.creator : '配信'} の共有リンクをコピーしました`, 'share-2', 'brand');
+    }
+
+    function openCommentsModal(id) {
+      const s = findStreamById(id);
+      if (!s) return;
+      openModalSheet(`
+        <div class="flex flex-col max-h-[75vh]">
+          <div class="shrink-0 p-3.5 border-b border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-900">コメント (${s.comments.length})</span>
+              <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-2.5">
+            ${s.comments.map(c => `
+              <div class="bg-slate-50 rounded-xl p-2.5 text-xs space-y-0.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-extrabold text-slate-800">${c.user}</span>
+                  ${c.badge ? `<span class="px-1.5 py-0.2 rounded bg-blue-50 text-[#0F4C81] text-[9px] font-bold">${c.badge}</span>` : ''}
+                </div>
+                <p class="text-slate-700">${c.text}</p>
+              </div>
+            `).join('')}
+          </div>
+          <form onsubmit="submitModalComment(event, '${s.id}')" class="shrink-0 p-3 border-t border-slate-100 flex items-center gap-2 bg-white">
+            <input id="modal-comment-input" type="text" placeholder="コメントを入力..."
+                   class="flex-1 bg-slate-100 rounded-full px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#0F4C81]" />
+            <button type="submit" class="w-8 h-8 rounded-full bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitModalComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById('modal-comment-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const s = findStreamById(id);
+      if (!s) return;
+      s.comments.unshift({ user: 'あなた', text, badge: 'フォロワー' });
+      openCommentsModal(id);
+      renderApp();
+    }
+
+    // =========================================================================
+    // 7. TAB 2: 「メディア」タブ（日経電子版風レイアウト＋関連銘柄＆配信者遷移）
+    // =========================================================================
+    function setMediaTab(tab) {
+      state.mediaTab = tab;
+      renderApp();
+    }
+
+    function renderMediaTab(container) {
+      const tabs = [
+        { id: 'all', label: '総合' },
+        { id: 'news', label: '速報' },
+        { id: 'ir', label: '企業IR' },
+        { id: 'rwa', label: 'RWA' },
+        { id: 'edu', label: '金融教育' }
+      ];
+      const activeTabObj = tabs.find(t => t.id === state.mediaTab) || tabs[0];
+      const articles = state.mediaTab === 'all'
+        ? MEDIA_ARTICLES
+        : MEDIA_ARTICLES.filter(a => a.category === state.mediaTab);
+
+      const lead = articles[0] || null;
+      const rest = articles.slice(1);
+
+      container.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-white overflow-hidden">
+          <!-- 日経電子版風 トップヘッダー -->
+          <div class="shrink-0 bg-white border-b border-slate-200">
+            <div class="px-3.5 pt-2 pb-1.5 flex items-center justify-between">
+              <button onclick="showToast('メディアカテゴリ一覧を開きます（デモ）', 'menu', 'brand')"
+                      class="w-8 h-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-700 shadow-2xs">
+                <i data-lucide="menu" class="w-4 h-4"></i>
+              </button>
+              <div class="text-center leading-tight">
+                <div class="text-xs font-extrabold text-slate-900">${activeTabObj.label}</div>
+                <div class="text-[9px] font-semibold text-slate-400">マーケット・IRトップ ▾</div>
+              </div>
+              <button onclick="showToast('記事・銘柄ニュースを検索できます（デモ）', 'search', 'brand')"
+                      class="w-8 h-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-700 shadow-2xs">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- 濃紺ピル横スクロールカテゴリバー -->
+            <div class="px-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${tabs.map(t => `
+                <button onclick="setMediaTab('${t.id}')"
+                        class="shrink-0 px-3.5 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                          state.mediaTab === t.id
+                            ? 'bg-[#0F4C81] text-white'
+                            : 'text-slate-600 hover:bg-slate-100'
+                        }">
+                  ${t.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- マーケット指標バー -->
+            <div class="px-3.5 py-1.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-700">日経平均</span>
+              <div class="flex items-center gap-2 font-num">
+                <span class="font-extrabold text-slate-900">40,842.65</span>
+                <span class="font-bold text-rose-600">+312.40</span>
+                <span class="text-[10px] text-slate-400">リアルタイム</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 記事フィード -->
+          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar divide-y divide-slate-200/80">
+            ${!lead ? `
+              <div class="p-8 text-center text-xs text-slate-500">該当する記事はありません</div>
+            ` : `
+              <!-- トップ大記事 -->
+              <article onclick="openArticleModal('${lead.id}')" class="p-3.5 space-y-2.5 cursor-pointer active:bg-slate-50">
+                <div class="relative aspect-[16/9] rounded-xl bg-gradient-to-br ${lead.thumbGradient} p-3 flex flex-col justify-between text-white overflow-hidden shadow-xs">
+                  <span class="w-fit px-2 py-0.5 rounded bg-white/20 backdrop-blur-sm text-[10px] font-extrabold">${lead.thumbBadge}</span>
+                  <div class="text-lg font-num font-extrabold tracking-tight drop-shadow">${lead.thumbLabel}</div>
+                </div>
+                <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug">${lead.title}</h2>
+                <div class="flex items-center gap-2 text-[10px]">
+                  <span class="text-slate-400">${lead.time}</span>
+                  <span class="text-[#0F4C81] font-bold">${lead.tag}</span>
+                </div>
+              </article>
+
+              <!-- 2本目以降：左テキスト＋右サムネイル -->
+              ${rest.map(art => `
+                <article onclick="openArticleModal('${art.id}')"
+                         class="p-3.5 flex items-start justify-between gap-3 cursor-pointer active:bg-slate-50">
+                  <div class="flex-1 min-w-0 space-y-1.5">
+                    <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug line-clamp-3">${art.title}</h3>
+                    <div class="flex items-center gap-2 text-[10px]">
+                      <span class="text-slate-400">${art.time}</span>
+                      <span class="text-[#0F4C81] font-bold truncate">${art.tag}</span>
+                    </div>
+                  </div>
+                  <div class="w-24 h-16 rounded-lg bg-gradient-to-br ${art.thumbGradient} p-1.5 flex flex-col justify-between text-white shrink-0 shadow-2xs">
+                    <span class="text-[8px] font-bold bg-black/35 px-1 py-0.5 rounded w-fit">${art.thumbBadge}</span>
+                    <span class="text-[9px] font-num font-extrabold leading-none truncate">${art.thumbLabel}</span>
+                  </div>
+                </article>
+              `).join('')}
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function openArticleModal(articleId) {
+      const art = MEDIA_ARTICLES.find(a => a.id === articleId);
+      if (!art) return;
+      const asset = ASSETS[art.assetId];
+      const isUp = asset.change >= 0;
+      const relatedStreams = getRelatedStreamsByAsset(art.assetId);
+
+      openModalSheet(`
+        <div class="flex flex-col max-h-[85vh]">
+          <div class="shrink-0 p-3.5 border-b border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded bg-blue-50 text-[#0F4C81] text-[10px] font-extrabold">${art.categoryLabel} • ${art.time}</span>
+              <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+            <div class="aspect-[16/9] rounded-xl bg-gradient-to-br ${art.thumbGradient} p-3 flex flex-col justify-between text-white">
+              <span class="w-fit px-2 py-0.5 rounded bg-white/20 text-[10px] font-extrabold">${art.thumbBadge}</span>
+              <div class="text-lg font-num font-extrabold">${art.thumbLabel}</div>
+            </div>
+
+            <h2 class="text-base font-extrabold text-slate-900 leading-snug">${art.title}</h2>
+
+            <div class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+              <p class="font-bold text-slate-800">${art.summary}</p>
+              ${art.body.map(p => `<p>${p}</p>`).join('')}
+            </div>
+
+            <!-- 記事下部の関連銘柄 -->
+            <section class="pt-3 border-t border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold text-slate-800">この記事の関連銘柄</div>
+              <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-[#0F4C81]">${asset.categoryLabel}</div>
+                    <div class="text-xs font-extrabold text-slate-900 truncate">${asset.name}</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-sm font-num font-extrabold text-slate-900">${formatYen(asset.price)}</div>
+                    <div class="text-[10px] font-num font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}">${formatChange(asset.change)}</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="openChartModal('${asset.id}')"
+                          class="py-2 rounded-xl bg-white border border-slate-200 text-[#0F4C81] text-xs font-extrabold">
+                    チャートを見る
+                  </button>
+                  <button onclick="openTradeModal('${asset.id}', 'buy')"
+                          class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+                    売買する
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- この内容について発信中の配信者 -->
+            <section class="space-y-2 pb-2">
+              <div class="text-xs font-extrabold text-slate-800">この内容を発信中の配信者（LIVE・動画へ）</div>
+              <div class="space-y-2">
+                ${relatedStreams.map(rs => `
+                  <button onclick="jumpToCreatorStream('${rs.type}', '${rs.item.id}')"
+                          class="w-full bg-white border border-slate-200/90 hover:border-[#0F4C81] rounded-2xl p-2.5 flex items-center justify-between gap-2.5 text-left transition-colors">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="relative w-10 h-10 rounded-full ${rs.item.avatarBg} font-extrabold text-xs flex items-center justify-center shrink-0">
+                        ${rs.item.avatarText}
+                        ${rs.item.isLive ? '<span class="absolute -bottom-0.5 -right-0.5 px-1 rounded bg-rose-600 text-[8px] font-extrabold text-white border border-white">LIVE</span>' : ''}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-900 truncate">${rs.item.creator}</div>
+                        <div class="text-[10px] text-slate-500 truncate">${rs.item.title}</div>
+                      </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 8. TAB 3: 「人気商品」タブ（セクター別タブ・ランキング・関連配信者アイコン）
+    // =========================================================================
+    function setProductFilter(sector) {
+      state.productFilter = sector;
+      renderApp();
+    }
+
+    function setProductSort(sort) {
+      state.productSort = sort;
+      renderApp();
+    }
+
+    function renderProductsTab(container) {
+      const sectors = [
+        { id: 'all', label: '総合', icon: 'flame' },
+        { id: 'ai', label: 'AI・テック', icon: 'cpu' },
+        { id: 'ip', label: 'エンタメIP', icon: 'sparkles' },
+        { id: 'realestate', label: '不動産RWA', icon: 'building-2' },
+        { id: 'energy', label: '再エネ・社債', icon: 'leaf' },
+        { id: 'mobility', label: 'ロボ・物流', icon: 'truck' }
+      ];
+
+      let list = Object.values(ASSETS);
+      if (state.productFilter !== 'all') {
+        list = list.filter(a => a.sector === state.productFilter);
+      }
+
+      list = [...list].sort((a, b) => {
+        if (state.productSort === 'change') return b.change - a.change;
+        if (state.productSort === 'yield') return b.yieldNum - a.yieldNum;
+        return b.popularityScore - a.popularityScore;
+      });
+
+      const avgChange = list.length ? (list.reduce((s, a) => s + a.change, 0) / list.length) : 0;
+      const topAsset = list[0];
+      const activeSectorObj = sectors.find(s => s.id === state.productFilter) || sectors[0];
+
+      container.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-slate-50 overflow-hidden">
+          <!-- セクタータブ＆並び替えヘッダー -->
+          <div class="shrink-0 bg-white border-b border-slate-200 px-3 pt-2.5 pb-2 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-extrabold text-slate-900">人気商品・セクター別ランキング</div>
+              <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 text-[10px] font-bold">
+                <button onclick="setProductSort('popular')" class="px-2 py-0.5 rounded-md ${state.productSort === 'popular' ? 'bg-white text-[#0F4C81] shadow-2xs' : 'text-slate-500'}">人気順</button>
+                <button onclick="setProductSort('change')" class="px-2 py-0.5 rounded-md ${state.productSort === 'change' ? 'bg-white text-[#0F4C81] shadow-2xs' : 'text-slate-500'}">値上がり</button>
+                <button onclick="setProductSort('yield')" class="px-2 py-0.5 rounded-md ${state.productSort === 'yield' ? 'bg-white text-[#0F4C81] shadow-2xs' : 'text-slate-500'}">利回り</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${sectors.map(s => `
+                <button onclick="setProductFilter('${s.id}')"
+                        class="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                          state.productFilter === s.id
+                            ? 'bg-[#0F4C81] text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }">
+                  <i data-lucide="${s.icon}" class="w-3 h-3"></i>
+                  <span>${s.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- ランキング本体 -->
+          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3 space-y-3">
+            ${topAsset ? `
+              <!-- セクターサマリーバナー -->
+              <div class="bg-gradient-to-r from-[#0F4C81] to-sky-700 rounded-2xl p-3 text-white flex items-center justify-between gap-2 shadow-sm">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-bold text-sky-200">${activeSectorObj.label} ランキング1位</div>
+                  <div class="text-xs font-extrabold truncate mt-0.5">${topAsset.name}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[9px] text-white/75">セクター平均</div>
+                  <div class="text-xs font-num font-extrabold ${avgChange >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${formatChange(avgChange)}</div>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- ランキングカード一覧 -->
+            <div class="space-y-2.5 pb-2">
+              ${list.map((asset, idx) => {
+                const rank = idx + 1;
+                const isUp = asset.change >= 0;
+                const medalStyle = rank === 1
+                  ? 'bg-amber-400 text-amber-950'
+                  : rank === 2
+                  ? 'bg-slate-300 text-slate-800'
+                  : rank === 3
+                  ? 'bg-orange-300 text-orange-950'
+                  : 'bg-slate-100 text-slate-500';
+                const relatedStreams = getRelatedStreamsByAsset(asset.id);
+
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200/90 p-3 space-y-2.5 shadow-xs">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-start gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-full ${medalStyle} font-num font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                          ${rank}
+                        </span>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#0F4C81] text-[9px] font-bold">${asset.sectorLabel}</span>
+                            <span class="text-[10px] text-slate-400">利回り ${asset.yieldText}</span>
+                          </div>
+                          <button onclick="openCompanyInfoModal('${asset.id}')" class="text-left text-xs font-extrabold text-slate-900 hover:text-[#0F4C81] leading-snug mt-0.5">
+                            ${asset.name}
+                          </button>
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-sm font-num font-extrabold text-slate-900">${formatYen(asset.price)}</div>
+                        <div class="text-[11px] font-num font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}">${formatChange(asset.change)}</div>
+                      </div>
+                    </div>
+
+                    <!-- 注目度スコアバー -->
+                    <div class="flex items-center gap-2">
+                      <span class="text-[9px] font-bold text-slate-400 shrink-0">注目度 ${asset.popularityScore}</span>
+                      <div class="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full rounded-full bg-gradient-to-r from-[#0F4C81] to-sky-400" style="width:${asset.popularityScore}%"></div>
+                      </div>
+                    </div>
+
+                    <!-- チャート・売買ボタン -->
+                    <div class="grid grid-cols-2 gap-2">
+                      <button onclick="openChartModal('${asset.id}')"
+                              class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center justify-center gap-1">
+                        <i data-lucide="line-chart" class="w-3.5 h-3.5 text-[#0F4C81]"></i>チャート
+                      </button>
+                      <button onclick="openTradeModal('${asset.id}', 'buy')"
+                              class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-xs">
+                        <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i>売買する
+                      </button>
+                    </div>
+
+                    <!-- 関連配信者アイコン列（タップでLIVE・動画へ） -->
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <span class="text-[10px] font-bold text-slate-400 shrink-0">関連配信者</span>
+                      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        ${relatedStreams.map(rs => `
+                          <button onclick="jumpToCreatorStream('${rs.type}', '${rs.item.id}')"
+                                  class="shrink-0 inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-slate-50 hover:bg-blue-50 border border-slate-200/80 transition-colors">
+                            <span class="relative w-5 h-5 rounded-full ${rs.item.avatarBg} text-[9px] font-extrabold flex items-center justify-center">
+                              ${rs.item.avatarText}
+                              ${rs.item.isLive ? '<span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500 border border-white"></span>' : ''}
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-700 max-w-[84px] truncate">${rs.item.creator}</span>
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. TAB 4: 「コミュニティ」タブ（配信者主宰・フォロワー参加型／ライトモード）
+    // =========================================================================
+    function getActiveCommunityServer() {
+      return COMMUNITY_SERVERS.find(s => s.id === state.community.serverId) || COMMUNITY_SERVERS[0];
+    }
+
+    function getActiveCommunityChannel(server) {
+      for (const cat of server.categories) {
+        const found = cat.channels.find(c => c.id === state.community.channelId);
+        if (found) return found;
+      }
+      return server.categories[0]?.channels[0] || null;
+    }
+
+    function selectCommunityServer(serverId) {
+      state.community.serverId = serverId;
+      state.community.viewingChat = false;
+      const srv = getActiveCommunityServer();
+      if (srv.categories[0]?.channels[0]) {
+        state.community.channelId = srv.categories[0].channels[0].id;
+      }
+      renderApp();
+    }
+
+    function selectCommunityChannel(channelId) {
+      state.community.channelId = channelId;
+      state.community.viewingChat = true;
+      const srv = getActiveCommunityServer();
+      const ch = getActiveCommunityChannel(srv);
+      if (ch) ch.unread = false;
+      renderApp();
+    }
+
+    function backToCommunityChannels() {
+      state.community.viewingChat = false;
+      renderApp();
+    }
+
+    function toggleCommunityCategory(catName) {
+      const key = `${state.community.serverId}:${catName}`;
+      state.community.collapsedCategories[key] = !state.community.collapsedCategories[key];
+      renderApp();
+    }
+
+    function toggleJoinCommunityServer(serverId) {
+      const srv = COMMUNITY_SERVERS.find(s => s.id === serverId);
+      if (!srv) return;
+      srv.joined = !srv.joined;
+      showToast(
+        srv.joined
+          ? `${srv.hostCreator} をフォローし、グループに参加しました`
+          : `${srv.name} から退出しました`,
+        srv.joined ? 'user-check' : 'log-out',
+        srv.joined ? 'success' : 'dark'
+      );
+      renderApp();
+    }
+
+    function openCreatorOnlyGroupModal() {
+      openModalSheet(`
+        <div class="p-4 space-y-3.5">
+          <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-[#0F4C81] text-[10px] font-extrabold">
+                <i data-lucide="shield-check" class="w-3 h-3"></i>配信者・公式IR限定機能
+              </span>
+              <h3 class="text-sm font-extrabold text-slate-900 mt-1">コミュニティグループの作成</h3>
+            </div>
+            <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <p class="font-bold text-slate-900">詐欺・スパム防止のため、グループ作成は「認定配信者・企業公式IR」のみに限定されています。</p>
+            <ul class="space-y-1 text-[11px] text-slate-600">
+              <li class="flex items-start gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0F4C81] mt-1.5 shrink-0"></span>
+                <span>配信者がグループを立ち上げ、自分のフォロワーを招待・参加させることができます。</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0F4C81] mt-1.5 shrink-0"></span>
+                <span>一般ユーザーはフォロー中の配信者グループに参加して、チャンネル内で安全に交流できます。</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="closeModalSheet()"
+                    class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">
+              閉じる
+            </button>
+            <button onclick="closeModalSheet(); showToast('認定配信者アカウントの審査申請を受け付けました（デモ）', 'badge-check', 'brand')"
+                    class="py-2.5 rounded-xl bg-[#0F4C81] text-white text-xs font-extrabold shadow-sm">
+              配信者登録を申請
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function submitCommunityMessage(e) {
+      e.preventDefault();
+      const srv = getActiveCommunityServer();
+      if (!srv.joined) {
+        showToast('メッセージを送信するにはグループに参加してください', 'lock', 'warn');
+        return;
+      }
+      const input = document.getElementById('community-msg-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const ch = getActiveCommunityChannel(srv);
+      if (!ch) return;
+
+      const now = new Date();
+      const timeStr = `今日 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      ch.messages.push({
+        user: 'you_investor',
+        badge: 'フォロワー',
+        avatarBg: 'bg-emerald-600',
+        avatarText: 'あ',
+        time: timeStr,
+        text
+      });
+      renderApp();
+      const chatList = document.getElementById('community-chat-scroll');
+      if (chatList) chatList.scrollTop = chatList.scrollHeight;
+    }
+
+    function renderCommunityTab(container) {
+      const server = getActiveCommunityServer();
+      const activeChannel = getActiveCommunityChannel(server);
+
+      if (state.community.viewingChat && activeChannel) {
+        container.innerHTML = `
+          <div class="flex-1 min-h-0 flex flex-col bg-white text-slate-900 overflow-hidden">
+            <!-- チャットヘッダー（ライトモード） -->
+            <div class="shrink-0 px-3 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button onclick="backToCommunityChannels()"
+                        class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1 text-xs font-extrabold text-slate-900 truncate">
+                    <span class="text-slate-400 font-bold">${activeChannel.type === 'announce' ? '📢' : '#'}</span>
+                    <span>${activeChannel.emoji}</span>
+                    <span class="text-slate-300">|</span>
+                    <span class="truncate">${activeChannel.name}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 truncate">主宰：${server.hostCreator}</div>
+                </div>
+              </div>
+              <button onclick="showToast('参加中のフォロワーメンバーを表示します（デモ）', 'users', 'brand')"
+                      class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- メッセージ一覧 -->
+            <div id="community-chat-scroll" class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3.5 space-y-3.5 bg-slate-50/50">
+              <div class="pb-3 border-b border-slate-200 space-y-1">
+                <div class="w-11 h-11 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-lg">${activeChannel.emoji}</div>
+                <div class="text-sm font-extrabold text-slate-900"># ${activeChannel.name} へようこそ！</div>
+                <p class="text-[11px] text-slate-500">${server.hostCreator} が主宰するフォロワー参加型チャンネルです。</p>
+              </div>
+              ${activeChannel.messages.map(m => `
+                <div class="flex items-start gap-2.5">
+                  <div class="w-9 h-9 rounded-full ${m.avatarBg} text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                    ${m.avatarText}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center flex-wrap gap-1.5">
+                      <span class="text-xs font-extrabold text-slate-900">${m.user}</span>
+                      ${m.badge ? `<span class="px-1.5 py-0.2 rounded bg-blue-50 border border-blue-100 text-[9px] font-bold text-[#0F4C81]">${m.badge}</span>` : ''}
+                      <span class="text-[10px] text-slate-400">${m.time}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed mt-0.5 break-words">${m.text}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- 下部メッセージ入力バー（未参加時は参加ボタンを表示） -->
+            ${server.joined ? `
+              <form onsubmit="submitCommunityMessage(event)"
+                    class="shrink-0 px-3 py-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+                <button type="button" onclick="showToast('チャート画像や銘柄カードを添付できます（デモ）', 'plus', 'brand')"
+                        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+                <input id="community-msg-input" type="text" placeholder="# ${activeChannel.name} へメッセージを送信"
+                       class="flex-1 bg-slate-100 text-slate-900 placeholder-slate-400 text-xs rounded-full px-3.5 py-2 focus:outline-none focus:ring-1 focus:ring-[#0F4C81]" />
+                <button type="submit"
+                        class="w-8 h-8 rounded-full bg-[#0F4C81] hover:bg-sky-700 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                </button>
+              </form>
+            ` : `
+              <div class="shrink-0 px-3.5 py-2.5 bg-blue-50 border-t border-blue-100 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-[#0F4C81]">フォロワーとして参加すると投稿できます</span>
+                <button onclick="toggleJoinCommunityServer('${server.id}')"
+                        class="px-3.5 py-1.5 rounded-full bg-[#0F4C81] text-white text-[11px] font-extrabold shrink-0 shadow-xs">
+                  フォローして参加
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-slate-100 text-slate-900 relative overflow-hidden">
+          <div class="flex-1 min-h-0 flex overflow-hidden">
+            <!-- 左カラム：配信者グループ一覧（ライトモード） -->
+            <aside class="w-[64px] shrink-0 bg-slate-100 pt-2 pb-16 flex flex-col items-center gap-2.5 overflow-y-auto no-scrollbar">
+              <button onclick="showToast('参加グループのお知らせ・メンション一覧（デモ）', 'message-circle', 'brand')"
+                      class="w-11 h-11 rounded-2xl bg-white border border-slate-200/90 hover:bg-[#0F4C81] text-slate-600 hover:text-white flex items-center justify-center shadow-xs transition-colors shrink-0">
+                <i data-lucide="message-circle" class="w-5 h-5 fill-current"></i>
+              </button>
+
+              <div class="w-7 h-[1.5px] bg-slate-300/80 rounded-full shrink-0"></div>
+
+              ${COMMUNITY_SERVERS.map(srv => {
+                const isSelected = srv.id === server.id;
+                return `
+                  <div class="relative w-full flex items-center justify-center shrink-0">
+                    ${isSelected
+                      ? '<span class="absolute left-0 w-1 h-8 bg-[#0F4C81] rounded-r-full"></span>'
+                      : srv.hasUnreadDot
+                      ? '<span class="absolute left-0 w-1 h-2 bg-slate-500 rounded-r-full"></span>'
+                      : ''
+                    }
+                    <button onclick="selectCommunityServer('${srv.id}')"
+                            title="${srv.name}"
+                            class="relative w-11 h-11 ${isSelected ? 'rounded-2xl ring-2 ring-[#0F4C81] ring-offset-2 ring-offset-slate-100' : 'rounded-full hover:rounded-2xl'} ${srv.iconBg} font-extrabold text-xs flex items-center justify-center shadow-sm transition-all active:scale-95">
+                      <span>${srv.shortIcon}</span>
+                      ${srv.unreadCount > 0 ? `
+                        <span class="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 border-2 border-slate-100 text-[9px] font-num font-extrabold text-white flex items-center justify-center leading-none">
+                          ${srv.unreadCount}
+                        </span>
+                      ` : ''}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+
+              <!-- 配信者限定：グループ作成ボタン -->
+              <button onclick="openCreatorOnlyGroupModal()"
+                      title="配信者限定：グループ作成"
+                      class="w-11 h-11 rounded-full bg-white border border-dashed border-slate-300 hover:border-[#0F4C81] text-[#0F4C81] flex items-center justify-center transition-colors shrink-0 mt-0.5">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+              </button>
+            </aside>
+
+            <!-- 右カラム：選択中グループのバナー・主宰配信者・チャンネル一覧（ライトモード） -->
+            <div class="flex-1 min-w-0 bg-white rounded-tl-2xl flex flex-col overflow-hidden border-l border-t border-slate-200/90 shadow-xs">
+              <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-16">
+                <!-- バナー -->
+                <div class="relative h-[108px] bg-gradient-to-br ${server.bannerGradient} p-3 flex flex-col items-center justify-center text-center overflow-hidden">
+                  <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_65%)]"></div>
+                  <div class="relative z-10 text-xl font-num font-extrabold tracking-widest text-white drop-shadow">
+                    ${server.bannerTitle}
+                  </div>
+                  <div class="relative z-10 text-[9px] font-extrabold tracking-[0.2em] text-white/90 mt-0.5">
+                    ${server.bannerSub}
+                  </div>
+                </div>
+
+                <!-- グループ名・主宰配信者・参加ボタン -->
+                <div class="px-3.5 pt-3 pb-2.5 space-y-2.5">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <h2 class="text-[15px] font-extrabold text-slate-900 truncate">${server.name}</h2>
+                      ${server.verified ? `
+                        <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                          <i data-lucide="check" class="w-2.5 h-2.5 stroke-[3]"></i>
+                        </span>
+                      ` : ''}
+                      <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                    </div>
+                    <div class="flex items-center flex-wrap gap-1.5 mt-1">
+                      <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#0F4C81] text-[9px] font-extrabold">${server.hostBadge}</span>
+                      <span class="text-[10px] font-bold text-slate-600 truncate">${server.hostCreator}</span>
+                    </div>
+                    <div class="text-[10px] font-medium text-slate-400 mt-0.5">${server.members} • フォロワー参加型コミュニティ</div>
+                  </div>
+
+                  <!-- 参加切替 ＋ 検索 ＋ 配信者作成ガイド -->
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="toggleJoinCommunityServer('${server.id}')"
+                            class="px-3 h-8 rounded-full text-[11px] font-extrabold shrink-0 transition-colors ${
+                              server.joined
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-[#0F4C81] text-white shadow-xs'
+                            }">
+                      ${server.joined ? '参加中 ✓' : 'フォローして参加'}
+                    </button>
+                    <button onclick="showToast('チャンネルや過去ログを検索できます（デモ）', 'search', 'brand')"
+                            class="flex-1 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-semibold flex items-center justify-center gap-1 transition-colors">
+                      <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                      <span>検索</span>
+                    </button>
+                    <button onclick="openCreatorOnlyGroupModal()"
+                            title="配信者限定：グループ作成"
+                            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                      <i data-lucide="shield-plus" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- チャンネル＆ロール -->
+                <div class="px-3.5 py-2 border-y border-slate-100">
+                  <button onclick="showToast('フォロワー向けロール・通知設定を開きます（デモ）', 'sliders-horizontal', 'brand')"
+                          class="w-full flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-slate-900 py-0.5">
+                    <span class="flex items-center gap-2">
+                      <i data-lucide="list-filter" class="w-4 h-4 text-slate-400"></i>
+                      <span>チャンネル＆ロール</span>
+                    </span>
+                    <span class="text-[9px] font-bold text-slate-400">配信者のみ作成可</span>
+                  </button>
+                </div>
+
+                <!-- カテゴリ＆チャンネル一覧 -->
+                <div class="px-2 py-2.5 space-y-3">
+                  ${server.categories.map(cat => {
+                    const collapsed = Boolean(state.community.collapsedCategories[`${server.id}:${cat.name}`]);
+                    return `
+                      <div class="space-y-0.5">
+                        <button onclick="toggleCommunityCategory('${cat.name}')"
+                                class="w-full px-1.5 py-1 flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-800">
+                          <span>${cat.name}</span>
+                          <i data-lucide="${collapsed ? 'chevron-right' : 'chevron-down'}" class="w-3 h-3"></i>
+                        </button>
+
+                        ${collapsed ? '' : cat.channels.map(ch => {
+                          const isSelected = activeChannel && activeChannel.id === ch.id;
+                          return `
+                            <button onclick="selectCommunityChannel('${ch.id}')"
+                                    class="relative w-full px-2.5 py-2 rounded-xl flex items-center gap-2 text-left transition-colors ${
+                                      isSelected
+                                        ? 'bg-blue-50 text-[#0F4C81] font-extrabold'
+                                        : ch.unread
+                                        ? 'text-slate-900 font-bold hover:bg-slate-100'
+                                        : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900'
+                                    }">
+                              ${ch.unread ? '<span class="absolute -left-1.5 w-1 h-2 bg-[#0F4C81] rounded-r-full"></span>' : ''}
+                              ${ch.type === 'announce'
+                                ? `<i data-lucide="megaphone" class="w-4 h-4 ${isSelected ? 'text-[#0F4C81]' : 'text-slate-400'} shrink-0"></i>`
+                                : `<span class="text-base leading-none ${isSelected ? 'text-[#0F4C81]' : 'text-slate-400'} font-bold w-4 text-center shrink-0">#</span>`
+                              }
+                              <span class="text-sm leading-none shrink-0">${ch.emoji}</span>
+                              <span class="text-slate-300 text-xs shrink-0">|</span>
+                              <span class="text-xs truncate">${ch.name}</span>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 下部フローティング・ユーザープロフィールバー（ライトモード） -->
+          <div class="absolute inset-x-2.5 bottom-2 z-20 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-full px-2.5 py-1.5 flex items-center justify-between shadow-lg">
+            <button onclick="showToast('フォロワープロフィール・オンライン設定（デモ）', 'user', 'brand')"
+                    class="flex items-center gap-2.5 min-w-0">
+              <div class="relative w-8 h-8 rounded-full bg-gradient-to-br from-[#0F4C81] to-sky-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+                <span>あ</span>
+                <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>
+              </div>
+              <div class="text-left min-w-0 leading-tight">
+                <div class="flex items-center gap-1 text-xs font-extrabold text-slate-900 truncate">
+                  <span>you_investor</span>
+                  <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+                </div>
+                <div class="text-[10px] text-slate-500">オンライン • フォロワー参加中</div>
+              </div>
+            </button>
+
+            <button onclick="showToast('未読メンション・主宰配信者からのお知らせが1件あります', 'bell', 'brand')"
+                    class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">
+              <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+              <span class="w-4 h-4 rounded-full bg-rose-500 text-[9px] font-num font-extrabold text-white flex items-center justify-center">1</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. TAB 5: 「ウォレット」タブ（下部タブの一番右）
+    // =========================================================================
+    function renderWalletTab(container) {
+      let holdingsValue = 0;
+      const holdingItems = Object.entries(state.wallet.holdings)
+        .filter(([, qty]) => qty > 0)
+        .map(([assetId, qty]) => {
+          const asset = ASSETS[assetId];
+          const val = asset.price * qty;
+          holdingsValue += val;
+          return { asset, qty, val };
+        });
+
+      const totalAssets = state.wallet.cash + holdingsValue;
+
+      container.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col bg-slate-50 overflow-hidden">
+          <div class="shrink-0 bg-white border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full bg-blue-50 text-[#0F4C81] flex items-center justify-center">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 leading-tight">ウォレット</div>
+                <div class="text-[9px] font-semibold text-slate-400">証券API・外部ウォレット統合ビュー</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">連携中</span>
+          </div>
+
+          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3 space-y-3.5">
+            <div class="bg-gradient-to-br from-[#0F4C81] to-slate-900 rounded-3xl p-4 text-white shadow-lg space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-white/75">連携ウォレット総資産評価額</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">API接続中</span>
+              </div>
+              <div class="text-2xl font-num font-extrabold tracking-tight">${formatYen(totalAssets)}</div>
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15 text-[11px]">
+                <div>
+                  <div class="text-white/65 text-[10px]">買付余力（現金）</div>
+                  <div class="font-num font-bold">${formatYen(state.wallet.cash)}</div>
+                </div>
+                <div>
+                  <div class="text-white/65 text-[10px]">保有株式・RWA評価額</div>
+                  <div class="font-num font-bold">${formatYen(holdingsValue)}</div>
+                </div>
+              </div>
+              <button onclick="demoDeposit()"
+                      class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold transition-colors">
+                + デモ買付余力を10万円チャージ
+              </button>
+            </div>
+
+            <section class="space-y-2">
+              <h2 class="text-xs font-extrabold text-slate-800 px-1">保有ポートフォリオ (${holdingItems.length})</h2>
+              ${holdingItems.length === 0 ? `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center text-xs text-slate-500">
+                  保有中の銘柄はありません
+                </div>
+              ` : holdingItems.map(({ asset, qty, val }) => `
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-3 flex items-center justify-between gap-2 shadow-xs">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-[#0F4C81]">${asset.categoryLabel}</div>
+                    <div class="text-xs font-extrabold text-slate-900 truncate">${asset.name}</div>
+                    <div class="text-[11px] font-num text-slate-500 mt-0.5">保有: <b>${qty}${asset.unitLabel}</b></div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-xs font-num font-extrabold text-slate-900">${formatYen(val)}</div>
+                    <button onclick="openTradeModal('${asset.id}', 'sell')"
+                            class="mt-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">
+                      売買
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </section>
+
+            <section class="space-y-2 pb-2">
+              <h2 class="text-xs font-extrabold text-slate-800 px-1">最近の注文履歴</h2>
+              <div class="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+                ${state.wallet.history.map(h => {
+                  const asset = ASSETS[h.assetId];
+                  const isBuy = h.side === 'buy';
+                  return `
+                    <div class="p-3 flex items-center justify-between text-xs">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${
+                          isBuy ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                        }">${isBuy ? '買付' : '売却'}</span>
+                        <div class="min-w-0">
+                          <div class="font-bold text-slate-900 truncate">${asset.shortName} × ${h.qty}${asset.unitLabel}</div>
+                          <div class="text-[10px] text-slate-400">${h.time} • ${h.source}</div>
+                        </div>
+                      </div>
+                      <div class="font-num font-extrabold text-slate-800 shrink-0">${formatYen(h.total)}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function demoDeposit() {
+      state.wallet.cash += 100000;
+      if (state.walletOpen) renderWalletOverlay();
+      renderApp();
+      showToast('買付余力に ¥100,000 をチャージしました', 'wallet', 'success');
+    }
+
+    // =========================================================================
+    // 11. ボトムシート共通開閉 & 企業HP / 企業情報 / チャート / 1クリック売買
+    // =========================================================================
+    function openModalSheet(innerHTML) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const sheet = document.getElementById('modal-sheet');
+      if (!backdrop || !sheet) return;
+      sheet.innerHTML = innerHTML;
+      backdrop.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeModalSheet() {
+      const backdrop = document.getElementById('modal-backdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModalSheet();
+    });
+
+    function openCompanyHP(assetId) {
+      const asset = ASSETS[assetId];
+      if (!asset || !asset.companyInfo) return;
+      const info = asset.companyInfo;
+
+      openModalSheet(`
+        <div class="flex flex-col max-h-[84vh]">
+          <div class="shrink-0 px-3.5 pt-3 pb-2.5 bg-slate-100 border-b border-slate-200 space-y-2">
+            <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex-1 min-w-0 flex items-center gap-1.5 bg-white border border-slate-200 rounded-full px-3 py-1.5">
+                <i data-lucide="lock" class="w-3 h-3 text-emerald-600 shrink-0"></i>
+                <span class="text-[11px] font-num text-slate-600 truncate">${info.hpUrl}</span>
+              </div>
+              <button onclick="closeModalSheet()" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar bg-white">
+            <div class="bg-gradient-to-br from-[#0F4C81] to-slate-900 text-white p-5 space-y-2.5">
+              <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold">
+                <i data-lucide="globe" class="w-3 h-3"></i>公式コーポレート / IRサイト
+              </div>
+              <h2 class="text-base font-extrabold leading-snug">${asset.name}</h2>
+              <p class="text-xs text-white/80 leading-relaxed">${info.hpTagline}</p>
+            </div>
+
+            <div class="p-4 space-y-4">
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                  <div class="text-[10px] text-slate-400">市場・コード</div>
+                  <div class="text-xs font-extrabold text-slate-800 mt-0.5">${info.code}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                  <div class="text-[10px] text-slate-400">時価総額</div>
+                  <div class="text-xs font-num font-extrabold text-slate-800 mt-0.5">${asset.marketCap}</div>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="text-xs font-extrabold text-slate-800">最新IRトピックス</div>
+                <div class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden">
+                  ${info.disclosures.map(d => `
+                    <div class="p-2.5 bg-white text-[11px] space-y-0.5">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-num text-[10px] text-slate-400">${d.date}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#0F4C81] text-[9px] font-bold">${d.type}</span>
+                      </div>
+                      <div class="font-bold text-slate-800 leading-snug">${d.title}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="openCompanyInfoModal('${asset.id}')"
+                        class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold">
+                  詳細な決算・企業情報
+                </button>
+                <a href="${info.hpUrl}" target="_blank" rel="noopener noreferrer"
+                   onclick="showToast('外部ブラウザで公式HPを開きます', 'external-link', 'dark')"
+                   class="flex-1 py-2.5 rounded-xl bg-[#0F4C81] text-white text-xs font-extrabold text-center flex items-center justify-center gap-1 shadow-sm">
+                  <span>外部サイトへ</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function openCompanyInfoModal(assetId) {
+      const asset = ASSETS[assetId];
+      if (!asset || !asset.companyInfo) return;
+      const info = asset.companyInfo;
+      const fin = info.financials;
+      const isUp = asset.change >= 0;
+
+      openModalSheet(`
+        <div class="flex flex-col max-h-[85vh]">
+          <div class="shrink-0 p-4 pb-3 border-b border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2.5"></div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#0F4C81] text-[10px] font-extrabold">${asset.categoryLabel}</span>
+                  <span class="text-[10px] font-num font-bold text-slate-500">${info.code}</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900 mt-1">${asset.name}</h3>
+              </div>
+              <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between">
+              <div>
+                <div class="text-[10px] text-slate-500">現在値 / 前日比</div>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                  <span class="text-lg font-num font-extrabold text-slate-900">${formatYen(asset.price)}</span>
+                  <span class="text-xs font-num font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}">${formatChange(asset.change)}</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-500">時価総額</div>
+                <div class="text-sm font-num font-extrabold text-[#0F4C81] mt-0.5">${asset.marketCap}</div>
+              </div>
+            </div>
+
+            <section class="space-y-1.5">
+              <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="building-2" class="w-3.5 h-3.5 text-[#0F4C81]"></i>基本情報
+              </h4>
+              <div class="bg-white border border-slate-200/80 rounded-2xl divide-y divide-slate-100 text-[11px]">
+                <div class="px-3 py-2 flex justify-between gap-3">
+                  <span class="text-slate-500 shrink-0">業種・領域</span>
+                  <span class="font-bold text-slate-800 text-right">${info.sector}</span>
+                </div>
+                <div class="px-3 py-2 flex justify-between gap-3">
+                  <span class="text-slate-500 shrink-0">代表者 / 管理</span>
+                  <span class="font-bold text-slate-800 text-right">${info.ceo}</span>
+                </div>
+                <div class="px-3 py-2 flex justify-between gap-3">
+                  <span class="text-slate-500 shrink-0">設立 / 組成</span>
+                  <span class="font-bold text-slate-800 text-right">${info.founded}</span>
+                </div>
+                <div class="px-3 py-2 flex justify-between gap-3">
+                  <span class="text-slate-500 shrink-0">規模・体制</span>
+                  <span class="font-bold text-slate-800 text-right">${info.employees}</span>
+                </div>
+                <div class="px-3 py-2 flex justify-between items-center gap-3">
+                  <span class="text-slate-500 shrink-0">公式HP</span>
+                  <button onclick="openCompanyHP('${asset.id}')" class="font-bold text-[#0F4C81] hover:underline flex items-center gap-1 truncate">
+                    <span class="truncate">${info.hpUrl.replace('https://', '')}</span>
+                    <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="space-y-1.5">
+              <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-[#0F4C81]"></i>主要バリュエーション・指標
+              </h4>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">PER / 格付</div>
+                  <div class="text-[11px] font-num font-extrabold text-slate-800 mt-0.5">${info.per}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">PBR / 基準</div>
+                  <div class="text-[11px] font-num font-extrabold text-slate-800 mt-0.5">${info.pbr}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">ROE / 利回り</div>
+                  <div class="text-[11px] font-num font-extrabold text-emerald-700 mt-0.5">${info.roe}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">配当 / 想定</div>
+                  <div class="text-[11px] font-num font-extrabold text-slate-800 mt-0.5">${asset.yieldText}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">財務健全性</div>
+                  <div class="text-[11px] font-num font-extrabold text-slate-800 mt-0.5">${info.equityRatio}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+                  <div class="text-[9px] text-slate-400">出来高</div>
+                  <div class="text-[11px] font-num font-extrabold text-slate-800 mt-0.5">${asset.volume}</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#0F4C81]"></i>最新決算・業績
+                </h4>
+                <span class="text-[10px] font-bold text-slate-400">${fin.period}</span>
+              </div>
+              <div class="bg-white border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+                <div class="grid grid-cols-3 gap-2 text-center pb-2.5 border-b border-slate-100">
+                  <div>
+                    <div class="text-[9px] text-slate-400">売上高</div>
+                    <div class="text-xs font-num font-extrabold text-slate-900 mt-0.5">${fin.revenue}</div>
+                    <div class="text-[10px] font-num font-bold text-emerald-600">${fin.revenueGrowth}</div>
+                  </div>
+                  <div>
+                    <div class="text-[9px] text-slate-400">営業利益</div>
+                    <div class="text-xs font-num font-extrabold text-slate-900 mt-0.5">${fin.opProfit}</div>
+                    <div class="text-[10px] font-num font-bold text-slate-500">利益率 ${fin.opMargin}</div>
+                  </div>
+                  <div>
+                    <div class="text-[9px] text-slate-400">純利益 / 分配</div>
+                    <div class="text-xs font-num font-extrabold text-slate-900 mt-0.5">${fin.netProfit}</div>
+                    <div class="text-[10px] font-bold text-[#0F4C81]">進捗順調</div>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="text-[10px] font-extrabold text-slate-600">決算ハイライト</div>
+                  <ul class="space-y-1 text-[11px] text-slate-700 leading-relaxed">
+                    ${fin.highlights.map(h => `
+                      <li class="flex items-start gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#0F4C81] mt-1.5 shrink-0"></span>
+                        <span>${h}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <section class="space-y-1.5">
+              <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>適時開示・公式IRニュース
+              </h4>
+              <div class="bg-white border border-slate-200/80 rounded-2xl divide-y divide-slate-100 overflow-hidden">
+                ${info.disclosures.map(d => `
+                  <div class="p-2.5 text-[11px] space-y-0.5">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-num text-[10px] text-slate-400">${d.date}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[9px] font-bold">${d.type}</span>
+                    </div>
+                    <div class="font-bold text-slate-800 leading-snug">${d.title}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+
+          <div class="shrink-0 p-3 border-t border-slate-100 bg-white grid grid-cols-3 gap-2">
+            <button onclick="openCompanyHP('${asset.id}')"
+                    class="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-[11px] font-extrabold flex items-center justify-center gap-1">
+              <i data-lucide="globe" class="w-3.5 h-3.5"></i>公式HP
+            </button>
+            <button onclick="openChartModal('${asset.id}')"
+                    class="py-2.5 rounded-xl bg-blue-50 text-[#0F4C81] text-[11px] font-extrabold flex items-center justify-center gap-1">
+              <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>チャート
+            </button>
+            <button onclick="openTradeModal('${asset.id}', 'buy')"
+                    class="py-2.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow-sm">
+              <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i>売買する
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openChartModal(assetId) {
+      const asset = ASSETS[assetId];
+      if (!asset) return;
+      const isUp = asset.change >= 0;
+      const points = asset.series[state.chartRange] || asset.series['1日'];
+      const min = Math.min(...points) * 0.995;
+      const max = Math.max(...points) * 1.005;
+      const span = max - min || 1;
+
+      const coords = points.map((p, i) => {
+        const x = (i / (points.length - 1)) * 300;
+        const y = 110 - ((p - min) / span) * 95;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const linePoints = coords.join(' ');
+      const areaPoints = `0,115 ${linePoints} 300,115`;
+      const strokeColor = isUp ? '#059669' : '#e11d48';
+
+      openModalSheet(`
+        <div class="p-4 space-y-3.5">
+          <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-[#0F4C81]">${asset.categoryLabel}</span>
+              <h3 class="text-sm font-extrabold text-slate-900">${asset.name}</h3>
+            </div>
+            <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-num font-extrabold text-slate-900">${formatYen(asset.price)}</span>
+            <span class="text-xs font-num font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}">${formatChange(asset.change)}</span>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl border border-slate-100 p-3">
+            <svg viewBox="0 0 300 115" class="w-full h-32 overflow-visible">
+              <defs>
+                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
+                </linearGradient>
+              </defs>
+              <polygon points="${areaPoints}" fill="url(#chartGrad)" />
+              <polyline points="${linePoints}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div class="grid grid-cols-4 gap-1 mt-2">
+              ${['1日', '1週', '1ヶ月', '1年'].map(r => `
+                <button onclick="setChartRange('${asset.id}', '${r}')"
+                        class="py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                          state.chartRange === r ? 'bg-[#0F4C81] text-white' : 'text-slate-500 hover:bg-slate-200/60'
+                        }">
+                  ${r}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 text-[10px]">
+            <div><div class="text-slate-400">時価総額</div><div class="font-bold text-slate-800 mt-0.5">${asset.marketCap}</div></div>
+            <div><div class="text-slate-400">出来高</div><div class="font-bold text-slate-800 mt-0.5">${asset.volume}</div></div>
+            <div><div class="text-slate-400">想定利回り</div><div class="font-bold text-slate-800 mt-0.5">${asset.yieldText}</div></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="openTradeModal('${asset.id}', 'sell')"
+                    class="py-3 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-extrabold">
+              売却する
+            </button>
+            <button onclick="openTradeModal('${asset.id}', 'buy')"
+                    class="py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-md">
+              購入する
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function setChartRange(assetId, range) {
+      state.chartRange = range;
+      openChartModal(assetId);
+    }
+
+    function openTradeModal(assetId, side = 'buy') {
+      state.tradeDraft.assetId = assetId;
+      state.tradeDraft.side = side;
+      renderTradeModal();
+    }
+
+    function renderTradeModal() {
+      const d = state.tradeDraft;
+      const asset = ASSETS[d.assetId];
+      if (!asset) return;
+
+      const isBuy = d.side === 'buy';
+      const qty = Math.max(1, Math.floor(d.amount / asset.price));
+      const estimatedTotal = qty * asset.price;
+      const owned = state.wallet.holdings[asset.id] || 0;
+
+      openModalSheet(`
+        <div class="p-4 space-y-3.5">
+          <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-[#0F4C81]">1クリック注文（フロントエンド連携）</span>
+              <h3 class="text-sm font-extrabold text-slate-900">${asset.name}</h3>
+            </div>
+            <button onclick="closeModalSheet()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button onclick="updateTradeSide('buy')"
+                    class="py-2 rounded-lg text-xs font-extrabold transition-all ${
+                      isBuy ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500'
+                    }">買う（購入）</button>
+            <button onclick="updateTradeSide('sell')"
+                    class="py-2 rounded-lg text-xs font-extrabold transition-all ${
+                      !isBuy ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500'
+                    }">売る（売却）</button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-600">注文金額の目安</span>
+              <span class="text-slate-500">単価: <b class="font-num text-slate-800">${formatYen(asset.price)}</b> / 保有: <b class="font-num">${owned}${asset.unitLabel}</b></span>
+            </div>
+            <input id="trade-amount-input" type="number" step="1000" min="1000" value="${d.amount}"
+                   onchange="updateTradeAmount(this.value)"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-num text-base font-extrabold text-slate-900 focus:outline-none focus:border-[#0F4C81] focus:bg-white" />
+            <div class="grid grid-cols-3 gap-1.5">
+              ${[10000, 50000, 100000].map(val => `
+                <button onclick="updateTradeAmount(${val})"
+                        class="py-1.5 rounded-lg text-[11px] font-num font-bold border ${
+                          d.amount === val ? 'bg-blue-50 border-[#0F4C81] text-[#0F4C81]' : 'bg-white border-slate-200 text-slate-600'
+                        }">
+                  ${formatYen(val)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3 space-y-1.5 text-xs border border-slate-100">
+            <div class="flex justify-between">
+              <span class="text-slate-500">約定予定数量</span>
+              <span class="font-num font-extrabold text-slate-900">${qty} ${asset.unitLabel}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">概算約定代金</span>
+              <span class="font-num font-extrabold text-slate-900">${formatYen(estimatedTotal)}</span>
+            </div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-500">連携先</span>
+              <span class="font-bold text-[#0F4C81]">${d.source}</span>
+            </div>
+          </div>
+
+          <button onclick="executeTrade()"
+                  class="w-full py-3.5 rounded-2xl text-white text-xs font-extrabold shadow-lg active:scale-[0.98] transition-transform ${
+                    isBuy ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'
+                  }">
+            ${isBuy ? `1クリックで購入を確定 (${formatYen(estimatedTotal)})` : `1クリックで売却を確定 (${formatYen(estimatedTotal)})`}
+          </button>
+        </div>
+      `);
+    }
+
+    function updateTradeSide(side) {
+      state.tradeDraft.side = side;
+      renderTradeModal();
+    }
+
+    function updateTradeAmount(val) {
+      const parsed = parseInt(val, 10);
+      if (!isNaN(parsed) && parsed > 0) {
+        state.tradeDraft.amount = parsed;
+      }
+      renderTradeModal();
+    }
+
+    function executeTrade() {
+      const inputEl = document.getElementById('trade-amount-input');
+      if (inputEl) {
+        const parsed = parseInt(inputEl.value, 10);
+        if (!isNaN(parsed) && parsed > 0) state.tradeDraft.amount = parsed;
+      }
+
+      const d = state.tradeDraft;
+      const asset = ASSETS[d.assetId];
+      const qty = Math.max(1, Math.floor(d.amount / asset.price));
+      const total = qty * asset.price;
+      const owned = state.wallet.holdings[asset.id] || 0;
+
+      if (d.side === 'buy') {
+        if (state.wallet.cash < total) {
+          showToast('買付余力が不足しています（ウォレットからチャージ可能）', 'alert-circle', 'warn');
+          return;
+        }
+        state.wallet.cash -= total;
+        state.wallet.holdings[asset.id] = owned + qty;
+      } else {
+        if (owned < qty) {
+          showToast(`保有数量（${owned}${asset.unitLabel}）を超えています`, 'alert-circle', 'warn');
+          return;
+        }
+        state.wallet.cash += total;
+        state.wallet.holdings[asset.id] = owned - qty;
+      }
+
+      const now = new Date();
+      const timeStr = `今日 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.wallet.history.unshift({
+        time: timeStr,
+        side: d.side,
+        assetId: asset.id,
+        qty,
+        total,
+        source: d.source
+      });
+
+      closeModalSheet();
+      if (state.walletOpen) renderWalletOverlay();
+      renderApp();
+      showToast(`${asset.shortName} を ${qty}${asset.unitLabel} ${d.side === 'buy' ? '購入' : '売却'}しました`, 'check-circle-2', 'success');
+    }
+
+    // =========================================================================
+    // 12. 初期化処理
+    // =========================================================================
+    function initApp() {
+      const now = new Date();
+      const timeEl = document.getElementById('status-time');
+      if (timeEl) {
+        timeEl.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+      updateBottomNavUI();
+      renderApp();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
